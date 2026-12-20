@@ -18,11 +18,12 @@ tokio = { version = "1", features = ["rt", "time"] }
 uuid = {version = "1.22", features = [
     "v4",
 ]}
+libz-sys = { version = "1.1", optional = true }
 
 
 [features]
 default = ["vendored"]
-vendored = ["git2/vendored-libgit2", "git2/vendored-openssl", "git2/https", "git2/ssh"]
+vendored = ["git2/vendored-libgit2", "git2/vendored-openssl", "git2/https", "git2/ssh", "libz-sys/static"]
 sha256 = ["git2/unstable-sha256"]
 zlib-ng-compat = ["libssh2-sys/zlib-ng-compat"]
 

@@ -40,9 +40,17 @@ jobs:
 
       - name: Create Secrets file
         run: |
-          echo "Creating file with interpolated secrets"
           cat <<EOF > ./lib/constant/secrets.dart
-          ${{ secrets.SECRETS }}
+          const String gitHubAppClientId = "";
+          const String gitHubAppClientSecret = "";
+          const String gitHubClientId = "";
+          const String gitHubClientSecret = "";
+          const String codebergClientId = "";
+          const String codebergClientSecret = "";
+          const String giteaClientId = "";
+          const String giteaClientSecret = "";
+          const String gitlabClientId = "";
+          const String gitlabClientSecret = "";
           EOF
 
       - name: Setup Flutter SDK

@@ -974,6 +974,78 @@ fn clone_pack_diagnostics(path: &Path) -> String {
     report
 }
 
+
+/// Exercise libgit2's *pack read* path against the exact same complete pack
+/// on two Android filesystems. The reference clone produced the pack+idx in
+/// app-private storage; we copy that pair to each probe directory and ask the
+/// ODB to read every object by OID. This goes through libgit2's pack reader
+/// (including its mmap window path), unlike std::fs::read.
+#[cfg(debug_assertions)]
+fn probe_pack_reads_on_filesystems(
+    reference_pack: &Path,
+    private_root: &Path,
+    shared_parent: &Path,
+) -> String {
+    fn run_one(pack: &Path, root: &Path) -> Result<(usize, u64), String> {
+        let repo_path = root.join(format!("gitsync-pack-read-probe-{}", Uuid::new_v4()));
+        fs::create_dir_all(&repo_path).map_err(|e| format!("create repo: {}", e))?;
+        let repo = git2::Repository::init_bare(&repo_path)
+            .map_err(|e| format!("init bare repo: {}", e))?;
+        let pack_dir = repo_path.join("objects").join("pack");
+        fs::create_dir_all(&pack_dir).map_err(|e| format!("create pack dir: {}", e))?;
+        let target_pack = pack_dir.join("probe.pack");
+        let target_idx = pack_dir.join("probe.idx");
+        fs::copy(pack, &target_pack).map_err(|e| format!("copy pack: {}", e))?;
+        let source_idx = pack.with_extension("idx");
+        fs::copy(&source_idx, &target_idx).map_err(|e| format!("copy idx: {}", e))?;
+
+        let idx = fs::read(&target_idx).map_err(|e| format!("read idx: {}", e))?;
+        if idx.len() < 8 + 1024 || idx[..4] != [0xff, 0x74, 0x4f, 0x63] {
+            return Err(format!("unsupported or invalid pack index ({} bytes)", idx.len()));
+        }
+        let version = u32::from_be_bytes(idx[4..8].try_into().unwrap());
+        if version != 2 {
+            return Err(format!("pack index version {} is not v2", version));
+        }
+        let count = u32::from_be_bytes(idx[8 + 255 * 4..8 + 256 * 4].try_into().unwrap()) as usize;
+        let oid_start = 8 + 1024;
+        let oid_end = oid_start.checked_add(count.checked_mul(20).ok_or("OID table overflow")?)
+            .ok_or("OID table overflow")?;
+        if oid_end > idx.len() {
+            return Err(format!("truncated OID table: count={} idx_size={}", count, idx.len()));
+        }
+
+        let odb = repo.odb().map_err(|e| format!("open ODB: {}", e))?;
+        let mut bytes_read = 0u64;
+        for i in 0..count {
+            let start = oid_start + i * 20;
+            let oid = git2::Oid::from_bytes(&idx[start..start + 20])
+                .map_err(|e| format!("parse OID {}: {}", i, e))?;
+            let object = odb.read(&oid)
+                .map_err(|e| format!("ODB read failed at object {}/{} ({}): {}", i + 1, count, oid, e))?;
+            bytes_read += object.data().len() as u64;
+        }
+        drop(odb);
+        drop(repo);
+        let _ = fs::remove_dir_all(&repo_path);
+        Ok((count, bytes_read))
+    }
+
+    let private = run_one(reference_pack, private_root);
+    let shared = run_one(reference_pack, shared_parent);
+    format!(
+        "pack_read_probe_private={}\npack_read_probe_shared={}\n",
+        match private {
+            Ok((count, bytes)) => format!("OK objects={} bytes={}", count, bytes),
+            Err(error) => format!("FAIL {}", error),
+        },
+        match shared {
+            Ok((count, bytes)) => format!("OK objects={} bytes={}", count, bytes),
+            Err(error) => format!("FAIL {}", error),
+        },
+    )
+}
+
 #[cfg(debug_assertions)]
 fn run_private_pack_probe(
     url: &str,
@@ -1035,8 +1107,16 @@ fn run_private_pack_probe(
                 .and_then(|entries| entries.flatten().find(|entry| {
                     entry.path().extension().is_some_and(|ext| ext == "pack")
                 }))
-                .and_then(|entry| fs::copy(entry.path(), &reference_path).ok())
-                .map(|_| reference_path.clone());
+                .and_then(|entry| {
+                    let source_pack = entry.path();
+                    let source_idx = source_pack.with_extension("idx");
+                    let target_idx = reference_path.with_extension("idx");
+                    if !source_idx.is_file() || fs::copy(&source_idx, &target_idx).is_err() {
+                        return None;
+                    }
+                    fs::copy(&source_pack, &reference_path).ok()?;
+                    Some(reference_path.clone())
+                });
             let reference_note = saved_reference
                 .as_ref()
                 .map(|path| format!("\nreference_pack_saved={}", path.display()))
@@ -1197,6 +1277,21 @@ pub async fn clone_repository(
                         depth,
                         bare,
                     );
+                    if let Some(reference) = reference_path.as_ref() {
+                        let shared_parent = destination.parent().unwrap_or(destination);
+                        let read_probe = probe_pack_reads_on_filesystems(
+                            reference,
+                            &private_root,
+                            shared_parent,
+                        );
+                        _log(Arc::clone(&log_callback), LogType::Clone, read_probe);
+                    } else {
+                        _log(
+                            Arc::clone(&log_callback),
+                            LogType::Clone,
+                            "pack_read_probe=skipped (private reference pack or index unavailable)".to_string(),
+                        );
+                    }
                     if let Ok(mut slot) = pack_reference_path.lock() {
                         *slot = reference_path;
                     }

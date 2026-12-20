@@ -842,6 +842,73 @@ pub async fn get_submodule_paths(path_string: String) -> Result<Vec<String>, git
     Ok(paths)
 }
 
+
+fn compare_pack_prefix_with_reference(path: &Path, reference: &Path) -> String {
+    use std::io::Read;
+
+    let pack_dir = path.join(".git").join("objects").join("pack");
+    let shared_pack = match fs::read_dir(&pack_dir) {
+        Ok(entries) => entries.flatten().find_map(|entry| {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if name.starts_with("pack_git2_") {
+                Some(entry.path())
+            } else {
+                None
+            }
+        }),
+        Err(error) => return format!("pack_reference_compare_error=pack_dir: {}", error),
+    };
+    let shared_pack = match shared_pack {
+        Some(path) => path,
+        None => return "pack_reference_compare_error=temporary pack not found".to_string(),
+    };
+    let shared_size = match fs::metadata(&shared_pack) {
+        Ok(metadata) => metadata.len(),
+        Err(error) => return format!("pack_reference_compare_error=shared metadata: {}", error),
+    };
+    let reference_size = match fs::metadata(reference) {
+        Ok(metadata) => metadata.len(),
+        Err(error) => return format!("pack_reference_compare_error=reference metadata: {}", error),
+    };
+    let compare_len = shared_size.min(reference_size);
+    let mut shared_file = match fs::File::open(&shared_pack) {
+        Ok(file) => file,
+        Err(error) => return format!("pack_reference_compare_error=shared open: {}", error),
+    };
+    let mut reference_file = match fs::File::open(reference) {
+        Ok(file) => file,
+        Err(error) => return format!("pack_reference_compare_error=reference open: {}", error),
+    };
+    let mut offset = 0u64;
+    let mut shared_buf = [0u8; 8192];
+    let mut reference_buf = [0u8; 8192];
+    while offset < compare_len {
+        let count = (compare_len - offset).min(shared_buf.len() as u64) as usize;
+        if let Err(error) = shared_file.read_exact(&mut shared_buf[..count]) {
+            return format!("pack_reference_compare_error=shared read at {}: {}", offset, error);
+        }
+        if let Err(error) = reference_file.read_exact(&mut reference_buf[..count]) {
+            return format!("pack_reference_compare_error=reference read at {}: {}", offset, error);
+        }
+        if shared_buf[..count] != reference_buf[..count] {
+            let mismatch = (0..count)
+                .find(|index| shared_buf[*index] != reference_buf[*index])
+                .unwrap_or(0);
+            return format!(
+                "pack_reference_first_mismatch={} shared_size={} reference_size={}",
+                offset + mismatch as u64,
+                shared_size,
+                reference_size
+            );
+        }
+        offset += count as u64;
+    }
+    format!(
+        "pack_reference_prefix_match={} shared_size={} reference_size={}",
+        compare_len, shared_size, reference_size
+    )
+}
+
 fn clone_pack_diagnostics(path: &Path) -> String {
     use std::io::{Read, Seek, SeekFrom};
 
@@ -915,10 +982,10 @@ fn run_private_pack_probe(
     credentials: &(String, String),
     depth: Option<i32>,
     bare: bool,
-) -> String {
+) -> (String, Option<PathBuf>) {
     let probe_root = private_root.join(".cache").join(format!("gitsync-pack-probe-{}", Uuid::new_v4()));
     if let Err(error) = fs::create_dir_all(probe_root.parent().unwrap_or(private_root)) {
-        return format!("Private pack probe skipped: cannot create private cache directory {}: {}", probe_root.display(), error);
+        return (format!("Private pack probe skipped: cannot create private cache directory {}: {}", probe_root.display(), error), None);
     }
 
     let mut builder = git2::build::RepoBuilder::new();
@@ -957,21 +1024,45 @@ fn run_private_pack_probe(
         builder.clone(url, &probe_root)
     };
 
-    let report = match result {
-        Ok(_) => format!(
-            "Private pack probe SUCCESS: destination={} (app-private HOME)\n{}",
-            probe_root.display(),
-            clone_pack_diagnostics(&probe_root)
-        ),
-        Err(error) => format!(
-            "Private pack probe FAILED: destination={} error={}\n{}",
-            probe_root.display(),
-            error,
-            clone_pack_diagnostics(&probe_root)
+    let (report, reference_path) = match result {
+        Ok(_) => {
+            let pack_dir = probe_root.join(".git").join("objects").join("pack");
+            let reference_path = private_root
+                .join(".cache")
+                .join(format!("gitsync-pack-reference-{}.pack", Uuid::new_v4()));
+            let saved_reference = fs::read_dir(&pack_dir)
+                .ok()
+                .and_then(|entries| entries.flatten().find(|entry| {
+                    entry.path().extension().is_some_and(|ext| ext == "pack")
+                }))
+                .and_then(|entry| fs::copy(entry.path(), &reference_path).ok())
+                .map(|_| reference_path.clone());
+            let reference_note = saved_reference
+                .as_ref()
+                .map(|path| format!("\\nreference_pack_saved={}", path.display()))
+                .unwrap_or_else(|| "\\nreference_pack_saved=false".to_string());
+            (
+                format!(
+                    "Private pack probe SUCCESS: destination={} (app-private HOME){}\\n{}",
+                    probe_root.display(),
+                    reference_note,
+                    clone_pack_diagnostics(&probe_root)
+                ),
+                saved_reference,
+            )
+        }
+        Err(error) => (
+            format!(
+                "Private pack probe FAILED: destination={} error={}\\n{}",
+                probe_root.display(),
+                error,
+                clone_pack_diagnostics(&probe_root)
+            ),
+            None,
         ),
     };
     let _ = fs::remove_dir_all(&probe_root);
-    report
+    (report, reference_path)
 }
 
 pub async fn clone_repository(
@@ -1010,9 +1101,13 @@ pub async fn clone_repository(
         true
     });
 
+    let pack_reference_path = Arc::new(Mutex::new(None::<PathBuf>));
+    let pack_reference_checked = Arc::new(AtomicBool::new(false));
     let last_progress = Arc::new(AtomicI32::new(-1));
     let diagnostic_path = PathBuf::from(path_string.as_str());
     let diagnostic_log_callback = Arc::clone(&log_callback);
+    let comparison_reference = Arc::clone(&pack_reference_path);
+    let comparison_checked = Arc::clone(&pack_reference_checked);
     callbacks.transfer_progress(move |stats| {
         let total = stats.total_objects() as i32;
         let received = stats.indexed_objects() as i32;
@@ -1031,7 +1126,15 @@ pub async fn clone_repository(
             // Capture the pack directory while libgit2 is still indexing it.
             // On clone failure libgit2 may remove the temporary pack before the
             // outer error handler can inspect the directory.
-            let snapshot = clone_pack_diagnostics(&diagnostic_path);
+            let mut snapshot = clone_pack_diagnostics(&diagnostic_path);
+            if !comparison_checked.swap(true, Ordering::Relaxed) {
+                if let Some(reference) = comparison_reference.lock().ok().and_then(|guard| guard.clone()) {
+                    snapshot.push_str(&compare_pack_prefix_with_reference(&diagnostic_path, &reference));
+                    snapshot.push('\\n');
+                } else {
+                    snapshot.push_str("pack_reference_compare=unavailable\\n");
+                }
+            }
             let log = Arc::clone(&diagnostic_log_callback);
             let indexed = stats.indexed_objects();
             let received_objects = stats.received_objects();
@@ -1086,7 +1189,7 @@ pub async fn clone_repository(
                         format!("Private pack probe skipped: selected destination is already under HOME ({})", private_root.display()),
                     );
                 } else {
-                    let report = run_private_pack_probe(
+                    let (report, reference_path) = run_private_pack_probe(
                         url.as_str(),
                         &private_root,
                         &provider,
@@ -1094,6 +1197,9 @@ pub async fn clone_repository(
                         depth,
                         bare,
                     );
+                    if let Ok(mut slot) = pack_reference_path.lock() {
+                        *slot = reference_path;
+                    }
                     _log(Arc::clone(&log_callback), LogType::Clone, report);
                 }
             }
@@ -1120,6 +1226,11 @@ pub async fn clone_repository(
         Ok(repo) => repo,
         Err(error) => {
             let diagnostics = clone_pack_diagnostics(path);
+            if let Ok(slot) = pack_reference_path.lock() {
+                if let Some(reference) = slot.as_ref() {
+                    let _ = fs::remove_file(reference);
+                }
+            }
             _log(
                 Arc::clone(&log_callback),
                 LogType::Clone,
@@ -1128,6 +1239,12 @@ pub async fn clone_repository(
             return Err(error);
         }
     };
+
+    if let Ok(slot) = pack_reference_path.lock() {
+        if let Some(reference) = slot.as_ref() {
+            let _ = fs::remove_file(reference);
+        }
+    }
 
     set_author(&repo, &author);
     let _ = repo.cleanup_state();

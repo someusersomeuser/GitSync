@@ -1039,11 +1039,11 @@ fn run_private_pack_probe(
                 .map(|_| reference_path.clone());
             let reference_note = saved_reference
                 .as_ref()
-                .map(|path| format!("\\nreference_pack_saved={}", path.display()))
-                .unwrap_or_else(|| "\\nreference_pack_saved=false".to_string());
+                .map(|path| format!("\nreference_pack_saved={}", path.display()))
+                .unwrap_or_else(|| "\nreference_pack_saved=false".to_string());
             (
                 format!(
-                    "Private pack probe SUCCESS: destination={} (app-private HOME){}\\n{}",
+                    "Private pack probe SUCCESS: destination={} (app-private HOME){}\n{}",
                     probe_root.display(),
                     reference_note,
                     clone_pack_diagnostics(&probe_root)
@@ -1053,7 +1053,7 @@ fn run_private_pack_probe(
         }
         Err(error) => (
             format!(
-                "Private pack probe FAILED: destination={} error={}\\n{}",
+                "Private pack probe FAILED: destination={} error={}\n{}",
                 probe_root.display(),
                 error,
                 clone_pack_diagnostics(&probe_root)
@@ -1130,9 +1130,9 @@ pub async fn clone_repository(
             if !comparison_checked.swap(true, Ordering::Relaxed) {
                 if let Some(reference) = comparison_reference.lock().ok().and_then(|guard| guard.clone()) {
                     snapshot.push_str(&compare_pack_prefix_with_reference(&diagnostic_path, &reference));
-                    snapshot.push('\\n');
+                    snapshot.push('\n');
                 } else {
-                    snapshot.push_str("pack_reference_compare=unavailable\\n");
+                    snapshot.push_str("pack_reference_compare=unavailable\n");
                 }
             }
             let log = Arc::clone(&diagnostic_log_callback);

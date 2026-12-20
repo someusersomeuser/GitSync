@@ -842,6 +842,71 @@ pub async fn get_submodule_paths(path_string: String) -> Result<Vec<String>, git
     Ok(paths)
 }
 
+fn clone_pack_diagnostics(path: &Path) -> String {
+    use std::io::{Read, Seek, SeekFrom};
+
+    let git_dir = path.join(".git");
+    let pack_dir = git_dir.join("objects").join("pack");
+    let mut report = format!(
+        "Clone diagnostics: destination={} git_dir={} pack_dir={}\\n",
+        path.display(), git_dir.display(), pack_dir.display()
+    );
+
+    match fs::read_dir(&pack_dir) {
+        Ok(entries) => for entry in entries {
+            match entry {
+                Ok(entry) => {
+                    let file_path = entry.path();
+                    let name = entry.file_name().to_string_lossy().into_owned();
+                    match entry.metadata() {
+                        Ok(metadata) if metadata.is_file() => {
+                            report.push_str(&format!("file={} size={} bytes\\n", name, metadata.len()));
+                            if file_path.extension().is_some_and(|ext| ext == "pack") {
+                                match fs::File::open(&file_path) {
+                                    Ok(mut file) => {
+                                        let mut header = [0u8; 12];
+                                        match file.read_exact(&mut header) {
+                                            Ok(()) => report.push_str(&format!(
+                                                "  pack_header={}\\n",
+                                                header.iter().map(|b| format!("{:02x}", b)).collect::<String>()
+                                            )),
+                                            Err(error) => report.push_str(&format!("  pack_header_read_error={}\\n", error)),
+                                        }
+                                        let len = metadata.len();
+                                        if len >= 20 {
+                                            match file.seek(SeekFrom::End(-20)) {
+                                                Ok(_) => {
+                                                    let mut trailer = [0u8; 20];
+                                                    match file.read_exact(&mut trailer) {
+                                                        Ok(()) => report.push_str(&format!(
+                                                            "  pack_trailer={}\\n",
+                                                            trailer.iter().map(|b| format!("{:02x}", b)).collect::<String>()
+                                                        )),
+                                                        Err(error) => report.push_str(&format!("  trailer_read_error={}\\n", error)),
+                                                    }
+                                                }
+                                                Err(error) => report.push_str(&format!("  trailer_seek_error={}\\n", error)),
+                                            }
+                                        } else {
+                                            report.push_str("  pack_too_short_for_sha1_trailer\\n");
+                                        }
+                                    }
+                                    Err(error) => report.push_str(&format!("  pack_open_error={}\\n", error)),
+                                }
+                            }
+                        }
+                        Ok(_) => report.push_str(&format!("entry={} (not a regular file)\\n", name)),
+                        Err(error) => report.push_str(&format!("entry={} metadata_error={}\\n", name, error)),
+                    }
+                }
+                Err(error) => report.push_str(&format!("directory_entry_error={}\\n", error)),
+            }
+        },
+        Err(error) => report.push_str(&format!("pack_directory_error={}\\n", error)),
+    }
+    report
+}
+
 pub async fn clone_repository(
     url: String,
     path_string: String,
@@ -907,23 +972,35 @@ pub async fn clone_repository(
 
     builder.fetch_options(fo);
 
-    unsafe {
-        extern "C" { fn git_libgit2_opts(option: std::ffi::c_int, ...) -> std::ffi::c_int; }
-        git_libgit2_opts(10, 0 as std::ffi::c_int);
-    }
+    let mmap_result = unsafe { git2::opts::enable_mmap(false) };
+    _log(
+        Arc::clone(&log_callback),
+        LogType::Clone,
+        format!("libgit2 enable_mmap(false): {:?}", mmap_result),
+    );
     
-    //let path = Path::new(path_string.as_str());
+    // Use the caller-provided destination: the FUSE path is part of this regression.
+    let path = Path::new(path_string.as_str());
 
-    let path = Path::new("/data/user/0/com.viscouspot.gitsync.dev/cache/test_clone");
-    let _ = std::fs::remove_dir_all(path);
-    
-    let repo = if bare {
+    let clone_result = if bare {
         builder.bare(true);
         let git_dir = path.join(".git");
-        let bare_repo = swl!(builder.clone(url.as_str(), &git_dir))?;
-        bare_repo
+        builder.clone(url.as_str(), &git_dir)
     } else {
-        swl!(builder.clone(url.as_str(), path))?
+        builder.clone(url.as_str(), path)
+    };
+
+    let repo = match clone_result {
+        Ok(repo) => repo,
+        Err(error) => {
+            let diagnostics = clone_pack_diagnostics(path);
+            _log(
+                Arc::clone(&log_callback),
+                LogType::Clone,
+                format!("Clone failed: {}\\n{}", error, diagnostics),
+            );
+            return Err(error);
+        }
     };
 
     set_author(&repo, &author);

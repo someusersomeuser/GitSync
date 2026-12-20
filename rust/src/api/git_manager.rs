@@ -1041,7 +1041,7 @@ pub async fn clone_repository(
                 log(
                     LogType::Clone,
                     format!(
-                        "Pack progress snapshot: indexed={} received={} local={} total={}\\n{}",
+                        "Pack progress snapshot: indexed={} received={} local={} total={}\n{}",
                         indexed, received_objects, local_objects, total_objects, snapshot
                     ),
                 )

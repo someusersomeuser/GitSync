@@ -912,7 +912,11 @@ pub async fn clone_repository(
         git_libgit2_opts(10, 0 as std::ffi::c_int);
     }
     
-    let path = Path::new(path_string.as_str());
+    //let path = Path::new(path_string.as_str());
+
+    let path = Path::new("/data/user/0/com.viscouspot.gitsync.dev/cache/test_clone");
+    let _ = std::fs::remove_dir_all(path);
+    
     let repo = if bare {
         builder.bare(true);
         let git_dir = path.join(".git");

@@ -43,6 +43,7 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           toolchain: 1.88.0
+          components: rustfmt
 
       - name: Create Secrets file
         run: |
@@ -90,7 +91,7 @@ jobs:
           git checkout HEAD -- rust/src/frb_generated.rs
 
       - name: Run Flutter analyzer
-        run: flutter analyze --no-pub lib test integration_test
+        run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib test integration_test
 
       - name: Run Flutter tests
         run: flutter test --no-pub

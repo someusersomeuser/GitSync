@@ -924,7 +924,24 @@ fn run_private_pack_probe(
     let mut builder = git2::build::RepoBuilder::new();
     let mut fetch_options = FetchOptions::new();
     fetch_options.update_fetchhead(true);
-    fetch_options.remote_callbacks(get_default_callbacks(Some(provider), Some(credentials)));
+
+    // Keep the private probe's indexing callback behavior aligned with the
+    // real clone.  The previous probe had no transfer_progress callback,
+    // so it was not a fully controlled filesystem A/B comparison.
+    let mut probe_callbacks = get_default_callbacks(Some(provider), Some(credentials));
+    probe_callbacks.sideband_progress(|_| true);
+    let probe_progress_path = probe_root.clone();
+    let probe_last_progress = AtomicI32::new(-1);
+    probe_callbacks.transfer_progress(move |stats| {
+        let total = stats.total_objects() as i32;
+        let indexed = stats.indexed_objects() as i32;
+        let progress = if total > 0 { (indexed * 100) / total } else { 0 };
+        if probe_last_progress.swap(progress, Ordering::Relaxed) != progress {
+            let _ = clone_pack_diagnostics(&probe_progress_path);
+        }
+        true
+    });
+    fetch_options.remote_callbacks(probe_callbacks);
     fetch_options.prune(git2::FetchPrune::On);
     if let Some(depth) = depth {
         fetch_options.depth(depth);
@@ -941,7 +958,11 @@ fn run_private_pack_probe(
     };
 
     let report = match result {
-        Ok(_) => format!("Private pack probe SUCCESS: destination={} (app-private HOME)", probe_root.display()),
+        Ok(_) => format!(
+            "Private pack probe SUCCESS: destination={} (app-private HOME)\n{}",
+            probe_root.display(),
+            clone_pack_diagnostics(&probe_root)
+        ),
         Err(error) => format!(
             "Private pack probe FAILED: destination={} error={}\n{}",
             probe_root.display(),

@@ -906,7 +906,12 @@ pub async fn clone_repository(
     }
 
     builder.fetch_options(fo);
-    let _ = unsafe { git2::opts::enable_mmap(false) };
+
+    unsafe {
+        extern "C" { fn git_libgit2_opts(option: std::ffi::c_int, ...) -> std::ffi::c_int; }
+        git_libgit2_opts(10, 0 as std::ffi::c_int);
+    }
+    
     let path = Path::new(path_string.as_str());
     let repo = if bare {
         builder.bare(true);

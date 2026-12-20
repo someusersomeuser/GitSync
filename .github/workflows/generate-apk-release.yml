@@ -85,7 +85,7 @@ jobs:
         run: cargo test --manifest-path rust/Cargo.toml
 
       - name: Run Flutter analyzer
-        run: flutter analyze --no-pub
+        run: flutter analyze --no-pub lib test integration_test
 
       - name: Run Flutter tests
         run: flutter test --no-pub

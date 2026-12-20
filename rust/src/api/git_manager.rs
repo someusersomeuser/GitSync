@@ -907,6 +907,52 @@ fn clone_pack_diagnostics(path: &Path) -> String {
     report
 }
 
+#[cfg(debug_assertions)]
+fn run_private_pack_probe(
+    url: &str,
+    private_root: &Path,
+    provider: &str,
+    credentials: &(String, String),
+    depth: Option<i32>,
+    bare: bool,
+) -> String {
+    let probe_root = private_root.join(".cache").join(format!("gitsync-pack-probe-{}", Uuid::new_v4()));
+    if let Err(error) = fs::create_dir_all(probe_root.parent().unwrap_or(private_root)) {
+        return format!("Private pack probe skipped: cannot create private cache directory {}: {}", probe_root.display(), error);
+    }
+
+    let mut builder = git2::build::RepoBuilder::new();
+    let mut fetch_options = FetchOptions::new();
+    fetch_options.update_fetchhead(true);
+    fetch_options.remote_callbacks(get_default_callbacks(Some(provider), Some(credentials)));
+    fetch_options.prune(git2::FetchPrune::On);
+    if let Some(depth) = depth {
+        fetch_options.depth(depth);
+    }
+    builder.fetch_options(fetch_options);
+    if bare {
+        builder.bare(true);
+    }
+
+    let result = if bare {
+        builder.clone(url, &probe_root.join(".git"))
+    } else {
+        builder.clone(url, &probe_root)
+    };
+
+    let report = match result {
+        Ok(_) => format!("Private pack probe SUCCESS: destination={} (app-private HOME)", probe_root.display()),
+        Err(error) => format!(
+            "Private pack probe FAILED: destination={} error={}\n{}",
+            probe_root.display(),
+            error,
+            clone_pack_diagnostics(&probe_root)
+        ),
+    };
+    let _ = fs::remove_dir_all(&probe_root);
+    report
+}
+
 pub async fn clone_repository(
     url: String,
     path_string: String,
@@ -981,7 +1027,42 @@ pub async fn clone_repository(
         "libgit2 packfile mmap: default configuration (no runtime disable API)".to_string(),
     );
     
-    // Use the caller-provided destination: the FUSE path is part of this regression.
+    // In debug builds, first run the same fetch into HOME (the app-private Git home
+    // configured by init). This avoids requiring the user to select /data/user/0
+    // in the document picker and gives us an internal-vs-shared-storage comparison.
+    #[cfg(debug_assertions)]
+    {
+        match env::var("HOME") {
+            Ok(home) => {
+                let private_root = PathBuf::from(home);
+                let destination = Path::new(path_string.as_str());
+                if destination.starts_with(&private_root) {
+                    _log(
+                        Arc::clone(&log_callback),
+                        LogType::Clone,
+                        format!("Private pack probe skipped: selected destination is already under HOME ({})", private_root.display()),
+                    );
+                } else {
+                    let report = run_private_pack_probe(
+                        url.as_str(),
+                        &private_root,
+                        &provider,
+                        &credentials,
+                        depth,
+                        bare,
+                    );
+                    _log(Arc::clone(&log_callback), LogType::Clone, report);
+                }
+            }
+            Err(error) => _log(
+                Arc::clone(&log_callback),
+                LogType::Clone,
+                format!("Private pack probe skipped: HOME is unavailable: {}", error),
+            ),
+        }
+    }
+
+    // The real clone still targets the user-selected directory.
     let path = Path::new(path_string.as_str());
 
     let clone_result = if bare {

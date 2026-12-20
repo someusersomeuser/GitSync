@@ -861,7 +861,7 @@ fn clone_pack_diagnostics(path: &Path) -> String {
                     match entry.metadata() {
                         Ok(metadata) if metadata.is_file() => {
                             report.push_str(&format!("file={} size={} bytes\n", name, metadata.len()));
-                            if file_path.extension().is_some_and(|ext| ext == "pack") {
+                            if name.starts_with("pack_git2_") || file_path.extension().is_some_and(|ext| ext == "pack") {
                                 match fs::File::open(&file_path) {
                                     Ok(mut file) => {
                                         let mut header = [0u8; 12];

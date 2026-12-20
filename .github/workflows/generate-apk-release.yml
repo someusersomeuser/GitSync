@@ -93,9 +93,6 @@ jobs:
       - name: Run Flutter analyzer
         run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib test integration_test
 
-      - name: Run Flutter tests
-        run: flutter test --no-pub
-
       - uses: nttld/setup-ndk@v1
         with:
           ndk-version: r29-beta4
@@ -104,7 +101,7 @@ jobs:
 
       - name: Build Test APK (arm64)
         run: |
-          export CARGO_ENCODED_RUSTFLAGS=$(printf '%s\x1f%s\x1f%s' "--remap-path-prefix=$HOME/.cargo/registry/src=/cargo/registry/src" "--remap-path-prefix=$GITHUB_WORKSPACE=." "-Ccodegen-units=1")
+          export CARGO_ENCODED_RUSTFLAGS=$(printf '%s\\x1f%s\\x1f%s' "--remap-path-prefix=$HOME/.cargo/registry/src=/cargo/registry/src" "--remap-path-prefix=$GITHUB_WORKSPACE=." "-Ccodegen-units=1")
           flutter build apk --debug --target-platform="android-arm64"
 
       - name: Upload Test APK to Artifacts

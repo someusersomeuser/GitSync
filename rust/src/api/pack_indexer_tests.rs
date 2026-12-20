@@ -42,6 +42,7 @@ fn make_large_self_contained_pack() -> Vec<u8> {
     let mut buffer = Buf::new();
     builder.write_buf(&mut buffer).expect("build pack buffer");
     let pack = buffer.to_vec();
+    drop(builder);
 
     assert!(pack.len() > 65_514, "fixture pack must cross side-band boundary");
     assert_eq!(&pack[..4], b"PACK");

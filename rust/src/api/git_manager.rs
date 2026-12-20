@@ -975,6 +975,44 @@ fn clone_pack_diagnostics(path: &Path) -> String {
 }
 
 
+/// Compare sequential and seek-based reads. FNV-1a is diagnostic, not cryptographic.
+#[cfg(debug_assertions)]
+fn inspect_pack_io(path: &Path) -> String {
+    use std::io::{Read, Seek, SeekFrom};
+    let mut file = match fs::File::open(path) { Ok(file) => file, Err(e) => return format!("pack_io_open=FAIL {}", e) };
+    let mut bytes = Vec::new();
+    if let Err(e) = file.read_to_end(&mut bytes) { return format!("pack_io_sequential=FAIL {}", e); }
+    let mut hash = 0xcbf29ce484222325u64;
+    for byte in &bytes { hash ^= *byte as u64; hash = hash.wrapping_mul(0x100000001b3); }
+    let mut checks = Vec::new();
+    for offset in [0usize, bytes.len()/2, bytes.len().saturating_sub(64)] {
+        let start = offset.min(bytes.len()); let count = (bytes.len()-start).min(64);
+        if let Err(e) = file.seek(SeekFrom::Start(start as u64)) { return format!("pack_io_seek=FAIL offset={} error={}", start, e); }
+        let mut sample = vec![0u8; count];
+        if let Err(e) = file.read_exact(&mut sample) { return format!("pack_io_random_read=FAIL offset={} error={}", start, e); }
+        if sample != bytes[start..start+count] { return format!("pack_io_random_read=MISMATCH offset={} count={}", start, count); }
+        checks.push(format!("{}+{}", start, count));
+    }
+    format!("pack_io=OK size={} fnv1a64={:016x} seek_checks={}", bytes.len(), hash, checks.join(","))
+}
+
+#[cfg(debug_assertions)]
+fn snapshot_live_pack(path: &Path, root: &Path, progress: i32) -> String {
+    let pack_dir = if path.join(".git").is_dir() { path.join(".git/objects/pack") } else { path.join("objects/pack") };
+    let candidate = match fs::read_dir(&pack_dir) {
+        Ok(entries) => entries.flatten().map(|e| e.path()).find(|p| p.extension().is_some_and(|x| x == "pack")),
+        Err(e) => return format!("live_pack_snapshot=FAIL pack_dir={} error={}", pack_dir.display(), e),
+    };
+    let Some(candidate) = candidate else { return "live_pack_snapshot=not_found".to_string(); };
+    if let Err(e) = fs::create_dir_all(root) { return format!("live_pack_snapshot=FAIL create_dir={} error={}", root.display(), e); }
+    let target = root.join(format!("progress-{}-{}.pack", progress, Uuid::new_v4()));
+    if let Err(e) = fs::copy(&candidate, &target) { return format!("live_pack_snapshot=FAIL source={} error={}", candidate.display(), e); }
+    let source_idx = candidate.with_extension("idx"); let target_idx = target.with_extension("idx");
+    let idx = if source_idx.is_file() { match fs::copy(source_idx, target_idx) { Ok(_) => "copied".to_string(), Err(e) => format!("copy_failed:{}", e) } } else { "not_yet_available".to_string() };
+    let size = fs::metadata(&target).map(|m| m.len()).unwrap_or(0);
+    format!("live_pack_snapshot={} size={} idx={}", target.display(), size, idx)
+}
+
 /// Exercise libgit2's *pack read* path against the exact same complete pack
 /// on two Android filesystems. The reference clone produced the pack+idx in
 /// app-private storage; we copy that pair to each probe directory and ask the
@@ -986,7 +1024,7 @@ fn probe_pack_reads_on_filesystems(
     private_root: &Path,
     shared_parent: &Path,
 ) -> String {
-    fn run_one(pack: &Path, root: &Path) -> Result<(usize, u64), String> {
+    fn run_one(pack: &Path, root: &Path) -> Result<(usize, u64, String), String> {
         let repo_path = root.join(format!("gitsync-pack-read-probe-{}", Uuid::new_v4()));
         fs::create_dir_all(&repo_path).map_err(|e| format!("create repo: {}", e))?;
         let repo = git2::Repository::init_bare(&repo_path)
@@ -1008,27 +1046,28 @@ fn probe_pack_reads_on_filesystems(
             return Err(format!("pack index version {} is not v2", version));
         }
         let count = u32::from_be_bytes(idx[8 + 255 * 4..8 + 256 * 4].try_into().unwrap()) as usize;
-        let oid_start = 8 + 1024;
+        let oid_start: usize = 8 + 1024;
         let oid_end = oid_start.checked_add(count.checked_mul(20).ok_or("OID table overflow")?)
             .ok_or("OID table overflow")?;
         if oid_end > idx.len() {
             return Err(format!("truncated OID table: count={} idx_size={}", count, idx.len()));
         }
 
+        let io_report = inspect_pack_io(&target_pack);
         let odb = repo.odb().map_err(|e| format!("open ODB: {}", e))?;
         let mut bytes_read = 0u64;
         for i in 0..count {
             let start = oid_start + i * 20;
             let oid = git2::Oid::from_bytes(&idx[start..start + 20])
                 .map_err(|e| format!("parse OID {}: {}", i, e))?;
-            let object = odb.read(&oid)
+            let object = odb.read(oid)
                 .map_err(|e| format!("ODB read failed at object {}/{} ({}): {}", i + 1, count, oid, e))?;
             bytes_read += object.data().len() as u64;
         }
         drop(odb);
         drop(repo);
         let _ = fs::remove_dir_all(&repo_path);
-        Ok((count, bytes_read))
+        Ok((count, bytes_read, io_report))
     }
 
     let private = run_one(reference_pack, private_root);
@@ -1036,7 +1075,7 @@ fn probe_pack_reads_on_filesystems(
     format!(
         "pack_read_probe_private={}\npack_read_probe_shared={}\n",
         match private {
-            Ok((count, bytes)) => format!("OK objects={} bytes={}", count, bytes),
+            Ok((count, bytes, io)) => format!("OK objects={} bytes={} {}", count, bytes, io),
             Err(error) => format!("FAIL {}", error),
         },
         match shared {
@@ -1188,6 +1227,8 @@ pub async fn clone_repository(
     let diagnostic_log_callback = Arc::clone(&log_callback);
     let comparison_reference = Arc::clone(&pack_reference_path);
     let comparison_checked = Arc::clone(&pack_reference_checked);
+    #[cfg(debug_assertions)]
+    let live_snapshot_root = env::var("HOME").map(PathBuf::from).unwrap_or_else(|_| diagnostic_path.clone()).join(".cache").join("gitsync-live-pack-snapshots");
     callbacks.transfer_progress(move |stats| {
         let total = stats.total_objects() as i32;
         let received = stats.indexed_objects() as i32;
@@ -1207,6 +1248,8 @@ pub async fn clone_repository(
             // On clone failure libgit2 may remove the temporary pack before the
             // outer error handler can inspect the directory.
             let mut snapshot = clone_pack_diagnostics(&diagnostic_path);
+            snapshot.push_str(&format!("transfer_progress_bytes={} received_objects={} indexed_objects={} total_objects={}\n", stats.received_bytes(), stats.received_objects(), stats.indexed_objects(), stats.total_objects()));
+            #[cfg(debug_assertions)] { snapshot.push_str(&snapshot_live_pack(&diagnostic_path, &live_snapshot_root, progress)); snapshot.push('\n'); }
             if !comparison_checked.swap(true, Ordering::Relaxed) {
                 if let Some(reference) = comparison_reference.lock().ok().and_then(|guard| guard.clone()) {
                     snapshot.push_str(&compare_pack_prefix_with_reference(&diagnostic_path, &reference));
@@ -1320,7 +1363,8 @@ pub async fn clone_repository(
     let repo = match clone_result {
         Ok(repo) => repo,
         Err(error) => {
-            let diagnostics = clone_pack_diagnostics(path);
+            let mut diagnostics = clone_pack_diagnostics(path);
+            #[cfg(debug_assertions)] { let snapshot = snapshot_live_pack(path, &live_snapshot_root, -1); diagnostics.push_str(&format!("failure_snapshot={}\n", snapshot)); if let Some(p) = snapshot.strip_prefix("live_pack_snapshot=").and_then(|v| v.split_whitespace().next()) { diagnostics.push_str(&inspect_pack_io(Path::new(p))); diagnostics.push('\n'); } }
             if let Ok(slot) = pack_reference_path.lock() {
                 if let Some(reference) = slot.as_ref() {
                     let _ = fs::remove_file(reference);

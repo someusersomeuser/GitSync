@@ -81,6 +81,15 @@ jobs:
       - name: Get Packages
         run: flutter pub get
 
+      - name: Run Rust tests
+        run: cargo test --locked --manifest-path rust/Cargo.toml
+
+      - name: Run Flutter analyzer
+        run: flutter analyze --no-pub
+
+      - name: Run Flutter tests
+        run: flutter test --no-pub
+
       - name: Generate Rust
         run: |
           flutter_rust_bridge_codegen generate

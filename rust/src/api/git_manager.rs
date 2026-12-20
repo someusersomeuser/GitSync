@@ -990,6 +990,8 @@ pub async fn clone_repository(
     });
 
     let last_progress = Arc::new(AtomicI32::new(-1));
+    let diagnostic_path = PathBuf::from(path_string.as_str());
+    let diagnostic_log_callback = Arc::clone(&log_callback);
     callbacks.transfer_progress(move |stats| {
         let total = stats.total_objects() as i32;
         let received = stats.indexed_objects() as i32;
@@ -1003,6 +1005,26 @@ pub async fn clone_repository(
             let callback = Arc::clone(&clone_progress_callback);
             flutter_rust_bridge::spawn(async move {
                 callback(progress).await;
+            });
+
+            // Capture the pack directory while libgit2 is still indexing it.
+            // On clone failure libgit2 may remove the temporary pack before the
+            // outer error handler can inspect the directory.
+            let snapshot = clone_pack_diagnostics(&diagnostic_path);
+            let log = Arc::clone(&diagnostic_log_callback);
+            let indexed = stats.indexed_objects();
+            let received_objects = stats.received_objects();
+            let local_objects = stats.local_objects();
+            let total_objects = stats.total_objects();
+            flutter_rust_bridge::spawn(async move {
+                log(
+                    LogType::Clone,
+                    format!(
+                        "Pack progress snapshot: indexed={} received={} local={} total={}\\n{}",
+                        indexed, received_objects, local_objects, total_objects, snapshot
+                    ),
+                )
+                .await;
             });
         }
         true

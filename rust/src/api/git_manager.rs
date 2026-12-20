@@ -1096,7 +1096,7 @@ fn probe_pack_reads_on_filesystems(
             Err(error) => format!("FAIL {}", error),
         },
         match shared {
-            Ok((count, bytes)) => format!("OK objects={} bytes={}", count, bytes),
+            Ok((count, bytes, io)) => format!("OK objects={} bytes={} {}", count, bytes, io),
             Err(error) => format!("FAIL {}", error),
         },
     )
@@ -1246,6 +1246,8 @@ pub async fn clone_repository(
     let comparison_checked = Arc::clone(&pack_reference_checked);
     #[cfg(debug_assertions)]
     let live_snapshot_root = env::var("HOME").map(PathBuf::from).unwrap_or_else(|_| diagnostic_path.clone()).join(".cache").join("gitsync-live-pack-snapshots");
+    #[cfg(debug_assertions)]
+    let callback_snapshot_root = live_snapshot_root.clone();
     callbacks.transfer_progress(move |stats| {
         let total = stats.total_objects() as i32;
         let received = stats.indexed_objects() as i32;
@@ -1266,7 +1268,7 @@ pub async fn clone_repository(
             // outer error handler can inspect the directory.
             let mut snapshot = clone_pack_diagnostics(&diagnostic_path);
             snapshot.push_str(&format!("transfer_progress_bytes={} received_objects={} indexed_objects={} total_objects={}\n", stats.received_bytes(), stats.received_objects(), stats.indexed_objects(), stats.total_objects()));
-            #[cfg(debug_assertions)] { snapshot.push_str(&snapshot_live_pack(&diagnostic_path, &live_snapshot_root, progress)); snapshot.push('\n'); }
+            #[cfg(debug_assertions)] { snapshot.push_str(&snapshot_live_pack(&diagnostic_path, &callback_snapshot_root, progress)); snapshot.push('\n'); }
             if !comparison_checked.swap(true, Ordering::Relaxed) {
                 if let Some(reference) = comparison_reference.lock().ok().and_then(|guard| guard.clone()) {
                     snapshot.push_str(&compare_pack_prefix_with_reference(&diagnostic_path, &reference));

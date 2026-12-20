@@ -911,7 +911,7 @@ fn clone_pack_diagnostics(path: &Path) -> String {
 fn run_private_pack_probe(
     url: &str,
     private_root: &Path,
-    provider: &str,
+    provider: &String,
     credentials: &(String, String),
     depth: Option<i32>,
     bare: bool,

@@ -972,11 +972,13 @@ pub async fn clone_repository(
 
     builder.fetch_options(fo);
 
-    let mmap_result = unsafe { git2::opts::enable_mmap(false) };
+    // libgit2 does not expose a runtime switch to disable packfile mmap.
+    // Keep its default mmap configuration unchanged; the destination filesystem
+    // remains the variable under investigation.
     _log(
         Arc::clone(&log_callback),
         LogType::Clone,
-        format!("libgit2 enable_mmap(false): {:?}", mmap_result),
+        "libgit2 packfile mmap: default configuration (no runtime disable API)".to_string(),
     );
     
     // Use the caller-provided destination: the FUSE path is part of this regression.

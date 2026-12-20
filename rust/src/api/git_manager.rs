@@ -848,7 +848,7 @@ fn clone_pack_diagnostics(path: &Path) -> String {
     let git_dir = path.join(".git");
     let pack_dir = git_dir.join("objects").join("pack");
     let mut report = format!(
-        "Clone diagnostics: destination={} git_dir={} pack_dir={}\\n",
+        "Clone diagnostics: destination={} git_dir={} pack_dir={}\n",
         path.display(), git_dir.display(), pack_dir.display()
     );
 
@@ -860,17 +860,17 @@ fn clone_pack_diagnostics(path: &Path) -> String {
                     let name = entry.file_name().to_string_lossy().into_owned();
                     match entry.metadata() {
                         Ok(metadata) if metadata.is_file() => {
-                            report.push_str(&format!("file={} size={} bytes\\n", name, metadata.len()));
+                            report.push_str(&format!("file={} size={} bytes\n", name, metadata.len()));
                             if file_path.extension().is_some_and(|ext| ext == "pack") {
                                 match fs::File::open(&file_path) {
                                     Ok(mut file) => {
                                         let mut header = [0u8; 12];
                                         match file.read_exact(&mut header) {
                                             Ok(()) => report.push_str(&format!(
-                                                "  pack_header={}\\n",
+                                                "  pack_header={}\n",
                                                 header.iter().map(|b| format!("{:02x}", b)).collect::<String>()
                                             )),
-                                            Err(error) => report.push_str(&format!("  pack_header_read_error={}\\n", error)),
+                                            Err(error) => report.push_str(&format!("  pack_header_read_error={}\n", error)),
                                         }
                                         let len = metadata.len();
                                         if len >= 20 {
@@ -879,30 +879,30 @@ fn clone_pack_diagnostics(path: &Path) -> String {
                                                     let mut trailer = [0u8; 20];
                                                     match file.read_exact(&mut trailer) {
                                                         Ok(()) => report.push_str(&format!(
-                                                            "  pack_trailer={}\\n",
+                                                            "  pack_trailer={}\n",
                                                             trailer.iter().map(|b| format!("{:02x}", b)).collect::<String>()
                                                         )),
-                                                        Err(error) => report.push_str(&format!("  trailer_read_error={}\\n", error)),
+                                                        Err(error) => report.push_str(&format!("  trailer_read_error={}\n", error)),
                                                     }
                                                 }
-                                                Err(error) => report.push_str(&format!("  trailer_seek_error={}\\n", error)),
+                                                Err(error) => report.push_str(&format!("  trailer_seek_error={}\n", error)),
                                             }
                                         } else {
-                                            report.push_str("  pack_too_short_for_sha1_trailer\\n");
+                                            report.push_str("  pack_too_short_for_sha1_trailer\n");
                                         }
                                     }
-                                    Err(error) => report.push_str(&format!("  pack_open_error={}\\n", error)),
+                                    Err(error) => report.push_str(&format!("  pack_open_error={}\n", error)),
                                 }
                             }
                         }
-                        Ok(_) => report.push_str(&format!("entry={} (not a regular file)\\n", name)),
-                        Err(error) => report.push_str(&format!("entry={} metadata_error={}\\n", name, error)),
+                        Ok(_) => report.push_str(&format!("entry={} (not a regular file)\n", name)),
+                        Err(error) => report.push_str(&format!("entry={} metadata_error={}\n", name, error)),
                     }
                 }
-                Err(error) => report.push_str(&format!("directory_entry_error={}\\n", error)),
+                Err(error) => report.push_str(&format!("directory_entry_error={}\n", error)),
             }
         },
-        Err(error) => report.push_str(&format!("pack_directory_error={}\\n", error)),
+        Err(error) => report.push_str(&format!("pack_directory_error={}\n", error)),
     }
     report
 }
@@ -997,7 +997,7 @@ pub async fn clone_repository(
             _log(
                 Arc::clone(&log_callback),
                 LogType::Clone,
-                format!("Clone failed: {}\\n{}", error, diagnostics),
+                format!("Clone failed: {}\n{}", error, diagnostics),
             );
             return Err(error);
         }

@@ -906,6 +906,7 @@ pub async fn clone_repository(
     }
 
     builder.fetch_options(fo);
+    let _ = unsafe { git2::opts::enable_mmap(false) };
     let path = Path::new(path_string.as_str());
     let repo = if bare {
         builder.bare(true);

@@ -4730,7 +4730,7 @@ pub async fn abort_merge(
 }
 
 pub async fn generate_ssh_key(
-    format: &str,
+    _format: &str,
     passphrase: &str,
     log: impl Fn(LogType, String) -> DartFnFuture<()> + Send + Sync + 'static,
 ) -> (String, String) {

@@ -45,6 +45,7 @@ fn make_large_self_contained_pack() -> Vec<u8> {
 
     assert!(pack.len() > 65_514, "fixture pack must cross side-band boundary");
     assert_eq!(&pack[..4], b"PACK");
+    drop(odb);
     drop(repo);
     let _ = fs::remove_dir_all(repo_path);
     pack

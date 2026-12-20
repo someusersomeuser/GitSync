@@ -1013,6 +1013,23 @@ fn snapshot_live_pack(path: &Path, root: &Path, progress: i32) -> String {
     format!("live_pack_snapshot={} size={} idx={}", target.display(), size, idx)
 }
 
+#[cfg(debug_assertions)]
+fn replay_saved_pack_indexer(pack: &Path, private_root: &Path, shared_root: &Path) -> String {
+    use std::io::Write;
+    fn run_one(source: &Path, root: &Path) -> String {
+        let dir = root.join(format!("gitsync-indexer-replay-{}", Uuid::new_v4()));
+        if let Err(e) = fs::create_dir_all(&dir) { return format!("FAIL create_dir {}", e); }
+        let input = dir.join("input.pack");
+        if let Err(e) = fs::copy(source, &input) { return format!("FAIL copy {}", e); }
+        let bytes = match fs::read(&input) { Ok(bytes) => bytes, Err(e) => return format!("FAIL read {}", e) };
+        let mut indexer = match git2::Indexer::new(None, &dir, 0, true) { Ok(indexer) => indexer, Err(e) => return format!("FAIL indexer_init {}", e) };
+        if let Err(e) = indexer.write_all(&bytes) { return format!("FAIL append size={} error={}", bytes.len(), e); }
+        match indexer.commit() { Ok(checksum) => format!("OK size={} checksum={}", bytes.len(), checksum), Err(e) => format!("FAIL commit size={} error={}", bytes.len(), e) }
+    }
+    let private = run_one(pack, private_root);
+    let shared = run_one(pack, shared_root);
+    format!("saved_pack_indexer_private={}\nsaved_pack_indexer_shared={}", private, shared)
+}
 /// Exercise libgit2's *pack read* path against the exact same complete pack
 /// on two Android filesystems. The reference clone produced the pack+idx in
 /// app-private storage; we copy that pair to each probe directory and ask the
@@ -1364,7 +1381,7 @@ pub async fn clone_repository(
         Ok(repo) => repo,
         Err(error) => {
             let mut diagnostics = clone_pack_diagnostics(path);
-            #[cfg(debug_assertions)] { let snapshot = snapshot_live_pack(path, &live_snapshot_root, -1); diagnostics.push_str(&format!("failure_snapshot={}\n", snapshot)); if let Some(p) = snapshot.strip_prefix("live_pack_snapshot=").and_then(|v| v.split_whitespace().next()) { diagnostics.push_str(&inspect_pack_io(Path::new(p))); diagnostics.push('\n'); } }
+            #[cfg(debug_assertions)] { let snapshot = snapshot_live_pack(path, &live_snapshot_root, -1); diagnostics.push_str(&format!("failure_snapshot={}\n", snapshot)); if let Some(p) = snapshot.strip_prefix("live_pack_snapshot=").and_then(|v| v.split_whitespace().next()) { let saved = Path::new(p); diagnostics.push_str(&inspect_pack_io(saved)); diagnostics.push('\n'); diagnostics.push_str(&replay_saved_pack_indexer(saved, &live_snapshot_root, path.parent().unwrap_or(path))); diagnostics.push('\n'); } }
             if let Ok(slot) = pack_reference_path.lock() {
                 if let Some(reference) = slot.as_ref() {
                     let _ = fs::remove_file(reference);

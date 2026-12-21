@@ -53,7 +53,6 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            target/diagnostic-android
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ runner.os }}-native-diagnostic-${{ hashFiles('diagnostic-rust/Cargo.toml', 'diagnostic-rust/Cargo.lock', 'diagnostic-android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
@@ -87,7 +86,8 @@ jobs:
       - name: Build native diagnostic library (arm64)
         run: |
           rustup target add aarch64-linux-android
-          export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/diagnostic-android"
+          # Never reuse native objects from an earlier patched/unpatched build.
+          export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/diagnostic-android-${GITHUB_SHA}"
           export NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           export PATH="$NDK_BIN:$PATH"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android29-clang"
@@ -99,7 +99,16 @@ jobs:
           export ANDROID_PLATFORM=android-29
           cargo build --manifest-path diagnostic-rust/Cargo.toml --release --target aarch64-linux-android
           mkdir -p diagnostic-android/app/src/main/jniLibs/arm64-v8a
-          cp "$CARGO_TARGET_DIR/aarch64-linux-android/release/libgitsync_diagnostic.so" diagnostic-android/app/src/main/jniLibs/arm64-v8a/
+          NATIVE_LIB="$CARGO_TARGET_DIR/aarch64-linux-android/release/libgitsync_diagnostic.so"
+          test -s "$NATIVE_LIB"
+          for probe in pread_verify pack_mmap_read zlib_inflate sideband_data; do
+            if ! strings "$NATIVE_LIB" | grep -Fq "$probe"; then
+              echo "::error::Compiled native library is missing required libgit2 probe: $probe"
+              exit 1
+            fi
+            echo "Verified compiled native probe: $probe"
+          done
+          cp "$NATIVE_LIB" diagnostic-android/app/src/main/jniLibs/arm64-v8a/
 
       - name: Set Up Gradle
         uses: gradle/actions/setup-gradle@v4

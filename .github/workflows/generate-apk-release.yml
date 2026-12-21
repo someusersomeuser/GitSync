@@ -89,6 +89,7 @@ jobs:
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android29-clang"
           export CC_aarch64_linux_android="$NDK_BIN/aarch64-linux-android29-clang"
           export AR_aarch64_linux_android="$NDK_BIN/llvm-ar"
+          export RANLIB_aarch64_linux_android="$NDK_BIN/llvm-ranlib"
           export CMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
           export CMAKE_ANDROID_ARCH_ABI=arm64-v8a
           export ANDROID_ABI=arm64-v8a

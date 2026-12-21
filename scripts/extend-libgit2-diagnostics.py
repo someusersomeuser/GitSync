@@ -85,18 +85,28 @@ def instrument(crate: Path) -> None:
             raise RuntimeError(f"missing source: {path}")
         add_sha_support(path, is_zstream=(path == zstream))
 
-    replace_lines(
-        smart,
-        '''                    ++gitsync_frame_seq;
-                    GITSYNC_LOG( "[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\n",
-                        gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len);''',
-        '''                    char payload_sha256[65];
-                    ++gitsync_frame_seq;
-                    gitsync_sha256_hex(p->data, p->len, payload_sha256);
-                    GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",
-                        gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);''',
-        "sideband_data_sha256",
-    )
+    source = smart.read_text(encoding="utf-8")
+    if "sideband_data_sha256" not in source:
+        # Patch the block emitted by patch-libgit2-diagnostics.py. Match the
+        # actual logging statement rather than a hand-copied multi-line anchor:
+        # the base patcher and upstream formatting can differ in whitespace.
+        source, n = re.subn(
+            r'(?m)^(\\s*)GITSYNC_LOG\\(\\s*"\\[GITSYNC_LIBGIT2\\] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\\\n",\\s*\\n\\s*gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len\\);',
+            r'\\1GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\\\n",\\n\\1    gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);',
+            source,
+        )
+        if n != 1:
+            raise RuntimeError(f"{smart}: expected one base sideband log statement, found {n}")
+        source, n = re.subn(
+            r'(?m)^(\\s*)\\+\\+gitsync_frame_seq;',
+            r'\\1++gitsync_frame_seq;\\n\\1char payload_sha256[65];\\n\\1gitsync_sha256_hex(p->data, p->len, payload_sha256);',
+            source,
+            count=1,
+        )
+        if n != 1:
+            raise RuntimeError(f"{smart}: expected one sideband frame sequence increment, found {n}")
+        smart.write_text(source, encoding="utf-8")
+
 
     replace_lines(
         indexer,

@@ -45,6 +45,16 @@ A diagnosis is considered conclusive only when the failing run records enough ev
 
 The Rust/git2 progress callbacks are insufficient. Instrument the transport/side-band demultiplexer in the exact libgit2 version used by the APK.
 
+### Confirmed libgit2 1.9.7 call path (source inspection)
+
+The app lockfile resolves `libgit2-sys 0.18.8+1.9.7` and `git2 0.21.0`. In libgit2 v1.9.7, `git_smart__download_pack` in `src/libgit2/transports/smart_protocol.c` parses side-band packets and calls `writepack->append(writepack, p->data, p->len, stats)` once for each `GIT_PKT_DATA` payload. This is the correct point to log frame sequence, payload length/hash, and cumulative pack offset.
+
+`git_indexer_append` in `src/libgit2/indexer.c` writes each payload through `append_to_pack`. On Android (`!GIT_WIN32`), that path uses `p_pwrite`, not mmap. It then increments the in-memory pack size, invalidates existing mwindow mappings with `git_mwindow_free_all`, and parses objects. During parsing, `git_packfile_stream_read` in `src/libgit2/pack.c` obtains bytes through `pack_window_open` → `git_mwindow_open` → read-only mmap, then passes those bytes to zlib. Thus the relevant mixed-I/O boundary is **pwrite during append, followed by mmap during immediate indexer readback**; it is not mmap-based writing.
+
+The generic `error reading from the zlib stream` is set in `git_packfile_stream_read` when either `git_zstream_set_input` or `git_zstream_get_output_chunk` fails. `zstream_seterr` accepts `Z_OK`, `Z_STREAM_END`, and `Z_BUF_ERROR` (the latter is explicitly nonfatal for incomplete input); other zlib return codes become errors. Therefore a merely incomplete compressed stream at a side-band boundary should not, by itself, produce this error. The exact zlib return code/message and bytes seen through the mmap window must be captured before the wrapper overwrites the message.
+
+Relevant pinned source: [smart_protocol.c](https://github.com/libgit2/libgit2/blob/v1.9.7/src/libgit2/transports/smart_protocol.c), [indexer.c](https://github.com/libgit2/libgit2/blob/v1.9.7/src/libgit2/indexer.c), [pack.c](https://github.com/libgit2/libgit2/blob/v1.9.7/src/libgit2/pack.c), [mwindow.c](https://github.com/libgit2/libgit2/blob/v1.9.7/src/libgit2/mwindow.c), [zstream.c](https://github.com/libgit2/libgit2/blob/v1.9.7/src/util/zstream.c).
+
 For each pkt-line, record:
 - frame length and channel (data/progress/fatal);
 - stream sequence number and monotonic timestamp;
@@ -146,6 +156,8 @@ A root-cause report must include:
   - The preserved snapshot is only 65,514 bytes. Its size and trailing bytes remain unchanged through progress `61/71`; it is not a complete pack. `pack_io=OK` confirms ordinary sequential/seek reads of the snapshot, not pack validity. Reindexing the snapshot fails identically in private and shared storage with `missing trailer at the end of the pack`.
   - The clone error remains `error reading from the zlib stream; class=Zlib (5)`. The complete-pack ODB probe still succeeds in both storage locations. These observations narrow the failure to the streaming/indexing path but do not identify the first faulty operation.
   - Still required: establish why the temporary file remains 65,514 bytes while the indexer reports 61 objects, preserve the complete input at the point of failure (or capture writer input), add SHA-256/chunk hashes, verify Rust test/build in CI, and inspect the captured artifact independently.
-- Phase 1–5: **not started**. The next experiment must instrument the libgit2 side-band demultiplexer and pack-writer boundary; app progress callbacks do not reveal raw frame boundaries or prove which bytes reached the writer.
+- Source inspection completed for the exact dependency version (`libgit2 1.9.7`). The download path appends each DATA side-band payload to the indexer; Android writes with `pwrite`, then the indexer immediately reads through read-only mmap windows. The generic zlib error masks the underlying zlib return code/message; `Z_BUF_ERROR` is accepted as nonfatal, so a simple frame boundary/incomplete-input condition alone does not explain the reported fatal error.
+- Phase 1: **not implemented**. Next instrumentation points are `git_smart__download_pack` (DATA frame metadata/hash), `git_indexer_append` / `append_to_pack` (writer offset/length and syscall result), `git_mwindow_open` or `pack_window_open` (readback bytes/hash), and `git_packfile_stream_read` / `git_zstream_get_output_chunk` (compressed offset, `zerr`, `z.msg`, input consumed, output produced). This should directly test whether pwrite bytes and mmap-visible bytes differ on Android shared storage.
+- Phase 2–5: **not started**.
 - Existing complete-pack ODB read probe passed on private and shared storage, but it does not test the streaming write/read race.
 - No root cause or fix has been established.

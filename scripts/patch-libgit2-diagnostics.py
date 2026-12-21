@@ -74,11 +74,11 @@ def enable_android_log(path: Path) -> None:
     )
     if "#include <stdio.h>" not in source:
         raise RuntimeError(f"{path}: expected stdio include before installing Android log sink")
-    source = source.replace("#include <stdio.h>", support, 1)
     replacements = source.count("fprintf(stderr,")
     if replacements == 0:
         raise RuntimeError(f"{path}: no diagnostic fprintf calls found")
     source = source.replace("fprintf(stderr,", "GITSYNC_LOG(")
+    source = source.replace("#include <stdio.h>", support, 1)
     path.write_text(source, encoding="utf-8")
 
 

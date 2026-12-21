@@ -19,14 +19,30 @@ def patch_once(path: Path, old: str, new: str, marker: str) -> None:
     source = path.read_text(encoding="utf-8")
     if marker in source:
         return
-    count = source.count(old)
-    if count != 1:
+
+    # libgit2 uses tabs for indentation; keep anchors readable while matching
+    # indentation-independent exact line sequences.
+    source_lines = source.splitlines(keepends=True)
+    old_lines = [line.strip() for line in old.splitlines()]
+    matches = []
+    for start in range(len(source_lines) - len(old_lines) + 1):
+        candidate = [line.strip() for line in source_lines[start : start + len(old_lines)]]
+        if candidate == old_lines:
+            matches.append(start)
+
+    if len(matches) != 1:
         raise RuntimeError(
-            f"{path}: expected exactly one patch anchor, found {count}; "
+            f"{path}: expected exactly one patch anchor, found {len(matches)}; "
             "pinned upstream source changed"
         )
-    source = source.replace(old, new, 1)
-    path.write_text(source, encoding="utf-8")
+
+    start = matches[0]
+    end = start + len(old_lines)
+    replacement = new.splitlines(keepends=True)
+    if replacement and not replacement[-1].endswith(("\\n", "\\r")):
+        replacement[-1] += "\\n"
+    source_lines[start:end] = replacement
+    path.write_text("".join(source_lines), encoding="utf-8")
 
 
 def add_include(path: Path, header: str) -> None:

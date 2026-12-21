@@ -113,7 +113,8 @@ def instrument(crate: Path) -> None:
         "    struct network_packetsize_payload npp = {0};\n",
         "    struct network_packetsize_payload npp = {0};\n"
         "    unsigned long long gitsync_frame_seq = 0;\n"
-        "    unsigned long long gitsync_pack_offset = 0;\n",
+        "    unsigned long long gitsync_pack_offset = 0;\n"
+        "    GITSYNC_LOG(\"[GITSYNC_LIBGIT2] android_log_sink_probe git_smart__download_pack entered\\n\");",
         "gitsync_frame_seq",
     )
     patch_once(

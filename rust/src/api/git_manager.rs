@@ -1325,9 +1325,18 @@ pub async fn clone_repository(
     let comparison_reference = Arc::clone(&pack_reference_path);
     let comparison_checked = Arc::clone(&pack_reference_checked);
     #[cfg(debug_assertions)]
-    let live_snapshot_root = env::var("HOME").map(PathBuf::from).unwrap_or_else(|_| diagnostic_path.clone()).join(".cache").join("gitsync-live-pack-snapshots");
+    let live_snapshot_root = env::var("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| diagnostic_path.clone())
+        .join(".cache")
+        .join("gitsync-live-pack-snapshots")
+        .join(Uuid::new_v4().to_string());
     #[cfg(debug_assertions)]
     let callback_snapshot_root = live_snapshot_root.clone();
+    #[cfg(debug_assertions)]
+    let latest_live_snapshot = Arc::new(Mutex::new(None::<PathBuf>));
+    #[cfg(debug_assertions)]
+    let callback_latest_live_snapshot = Arc::clone(&latest_live_snapshot);
     callbacks.transfer_progress(move |stats| {
         let total = stats.total_objects() as i32;
         let received = stats.indexed_objects() as i32;
@@ -1348,7 +1357,22 @@ pub async fn clone_repository(
             // outer error handler can inspect the directory.
             let mut snapshot = clone_pack_diagnostics(&diagnostic_path);
             snapshot.push_str(&format!("transfer_progress_bytes={} received_objects={} indexed_objects={} total_objects={}\n", stats.received_bytes(), stats.received_objects(), stats.indexed_objects(), stats.total_objects()));
-            #[cfg(debug_assertions)] { snapshot.push_str(&snapshot_live_pack(&diagnostic_path, &callback_snapshot_root, progress)); snapshot.push('\n'); }
+            #[cfg(debug_assertions)] {
+                let snapshot_report =
+                    snapshot_live_pack(&diagnostic_path, &callback_snapshot_root, progress);
+                if let Some(saved_path) = snapshot_report
+                    .strip_prefix("live_pack_snapshot=")
+                    .and_then(|value| value.split_whitespace().next())
+                    .map(PathBuf::from)
+                    .filter(|candidate| candidate.is_file())
+                {
+                    if let Ok(mut slot) = callback_latest_live_snapshot.lock() {
+                        *slot = Some(saved_path);
+                    }
+                }
+                snapshot.push_str(&snapshot_report);
+                snapshot.push('\n');
+            }
             if !comparison_checked.swap(true, Ordering::Relaxed) {
                 if let Some(reference) = comparison_reference.lock().ok().and_then(|guard| guard.clone()) {
                     snapshot.push_str(&compare_pack_prefix_with_reference(&diagnostic_path, &reference));
@@ -1463,7 +1487,35 @@ pub async fn clone_repository(
         Ok(repo) => repo,
         Err(error) => {
             let mut diagnostics = clone_pack_diagnostics(path);
-            #[cfg(debug_assertions)] { let snapshot = snapshot_live_pack(path, &live_snapshot_root, -1); diagnostics.push_str(&format!("failure_snapshot={}\n", snapshot)); if let Some(p) = snapshot.strip_prefix("live_pack_snapshot=").and_then(|v| v.split_whitespace().next()) { let saved = Path::new(p); diagnostics.push_str(&inspect_pack_io(saved)); diagnostics.push('\n'); diagnostics.push_str(&replay_saved_pack_indexer(saved, &live_snapshot_root, path.parent().unwrap_or(path))); diagnostics.push('\n'); } }
+            #[cfg(debug_assertions)] {
+                let snapshot_report = snapshot_live_pack(path, &live_snapshot_root, -1);
+                let current_snapshot = snapshot_report
+                    .strip_prefix("live_pack_snapshot=")
+                    .and_then(|value| value.split_whitespace().next())
+                    .map(PathBuf::from)
+                    .filter(|candidate| candidate.is_file());
+                let saved_snapshot = current_snapshot.or_else(|| {
+                    latest_live_snapshot
+                        .lock()
+                        .ok()
+                        .and_then(|slot| slot.clone())
+                        .filter(|candidate| candidate.is_file())
+                });
+                diagnostics.push_str(&format!("failure_snapshot_report={}\n", snapshot_report));
+                if let Some(saved) = saved_snapshot {
+                    diagnostics.push_str(&format!("failure_snapshot_reused={}\n", saved.display()));
+                    diagnostics.push_str(&inspect_pack_io(&saved));
+                    diagnostics.push('\n');
+                    diagnostics.push_str(&replay_saved_pack_indexer(
+                        &saved,
+                        &live_snapshot_root,
+                        path.parent().unwrap_or(path),
+                    ));
+                    diagnostics.push('\n');
+                } else {
+                    diagnostics.push_str("failure_snapshot_unavailable=no live snapshot survived\n");
+                }
+            }
             if let Ok(slot) = pack_reference_path.lock() {
                 if let Some(reference) = slot.as_ref() {
                     let _ = fs::remove_file(reference);

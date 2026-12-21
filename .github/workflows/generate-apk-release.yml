@@ -91,6 +91,7 @@ jobs:
 
       - name: Build native diagnostic library (arm64)
         run: |
+          rustup target add aarch64-linux-android
           export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/diagnostic-android"
           export NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android29-clang"

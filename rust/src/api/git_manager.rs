@@ -998,19 +998,69 @@ fn inspect_pack_io(path: &Path) -> String {
 
 #[cfg(debug_assertions)]
 fn snapshot_live_pack(path: &Path, root: &Path, progress: i32) -> String {
-    let pack_dir = if path.join(".git").is_dir() { path.join(".git/objects/pack") } else { path.join("objects/pack") };
-    let candidate = match fs::read_dir(&pack_dir) {
-        Ok(entries) => entries.flatten().map(|e| e.path()).find(|p| p.extension().is_some_and(|x| x == "pack")),
-        Err(e) => return format!("live_pack_snapshot=FAIL pack_dir={} error={}", pack_dir.display(), e),
+    // During a clone the temporary file is commonly named pack_git2_<id>
+    // and has no extension. Do not restrict discovery to finalized *.pack files.
+    // Check both layouts because libgit2 may receive either the worktree path
+    // or the git-directory path depending on clone mode.
+    let pack_dirs = [
+        path.join(".git").join("objects").join("pack"),
+        path.join("objects").join("pack"),
+    ];
+    let mut candidates = Vec::new();
+    let mut directory_errors = Vec::new();
+    for pack_dir in &pack_dirs {
+        match fs::read_dir(pack_dir) {
+            Ok(entries) => {
+                for entry in entries.flatten() {
+                    let candidate = entry.path();
+                    let name = entry.file_name().to_string_lossy().into_owned();
+                    let is_pack = name.starts_with("pack_git2_")
+                        || candidate.extension().is_some_and(|ext| ext == "pack");
+                    if is_pack && entry.metadata().is_ok_and(|metadata| metadata.is_file()) {
+                        let modified = entry.metadata().and_then(|metadata| metadata.modified()).ok();
+                        candidates.push((modified, candidate));
+                    }
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+            Err(error) => directory_errors.push(format!("{}: {}", pack_dir.display(), error)),
+        }
+    }
+    candidates.sort_by(|a, b| b.0.cmp(&a.0));
+    let Some((_, candidate)) = candidates.into_iter().next() else {
+        let errors = if directory_errors.is_empty() {
+            "no pack_git2_* or *.pack candidate".to_string()
+        } else {
+            directory_errors.join("; ")
+        };
+        return format!("live_pack_snapshot=not_found path={} detail={}", path.display(), errors);
     };
-    let Some(candidate) = candidate else { return "live_pack_snapshot=not_found".to_string(); };
-    if let Err(e) = fs::create_dir_all(root) { return format!("live_pack_snapshot=FAIL create_dir={} error={}", root.display(), e); }
+
+    if let Err(error) = fs::create_dir_all(root) {
+        return format!("live_pack_snapshot=FAIL create_dir={} error={}", root.display(), error);
+    }
     let target = root.join(format!("progress-{}-{}.pack", progress, Uuid::new_v4()));
-    if let Err(e) = fs::copy(&candidate, &target) { return format!("live_pack_snapshot=FAIL source={} error={}", candidate.display(), e); }
-    let source_idx = candidate.with_extension("idx"); let target_idx = target.with_extension("idx");
-    let idx = if source_idx.is_file() { match fs::copy(source_idx, target_idx) { Ok(_) => "copied".to_string(), Err(e) => format!("copy_failed:{}", e) } } else { "not_yet_available".to_string() };
-    let size = fs::metadata(&target).map(|m| m.len()).unwrap_or(0);
-    format!("live_pack_snapshot={} size={} idx={}", target.display(), size, idx)
+    if let Err(error) = fs::copy(&candidate, &target) {
+        return format!("live_pack_snapshot=FAIL source={} error={}", candidate.display(), error);
+    }
+    let source_idx = candidate.with_extension("idx");
+    let target_idx = target.with_extension("idx");
+    let idx = if source_idx.is_file() {
+        match fs::copy(&source_idx, &target_idx) {
+            Ok(_) => "copied".to_string(),
+            Err(error) => format!("copy_failed:{}", error),
+        }
+    } else {
+        "not_yet_available".to_string()
+    };
+    let size = fs::metadata(&target).map(|metadata| metadata.len()).unwrap_or(0);
+    format!(
+        "live_pack_snapshot={} source={} size={} idx={}",
+        target.display(),
+        candidate.display(),
+        size,
+        idx
+    )
 }
 
 #[cfg(debug_assertions)]

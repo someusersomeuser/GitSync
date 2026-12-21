@@ -122,7 +122,7 @@ def instrument(crate: Path) -> None:
     patch_once(
         smart,
         "done:\\n\\tif (writepack)",
-        "done:\\n\\tGITSYNC_LOG(\"[GITSYNC_LIBGIT2] clone_end id=%llu result=%d\\\\n\", gitsync_clone_id, error);\\n\\tif (writepack)",
+        "done:\\n\\tGITSYNC_LOG(\"[GITSYNC_LIBGIT2] clone_end id=%llu result=%d\\n\", gitsync_clone_id, error);\\n\\tif (writepack)",
         "clone_end",
     )
 

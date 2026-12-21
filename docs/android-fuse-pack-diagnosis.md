@@ -290,3 +290,11 @@ The NDK provides `llvm-ranlib`, not a target-prefixed `aarch64-linux-android-ran
 `RANLIB_aarch64_linux_android="$NDK_BIN/llvm-ranlib"`
 alongside the existing Android linker, C compiler and archiver settings. The next CI run must confirm that OpenSSL completes and then proceed to JNI linking and Gradle packaging. APK/device verification remains pending.
 
+### Plain HTTP test server: TLS/SSH removed
+
+The test server uses plain `http://`, so the standalone diagnostic crate no longer enables `https` or `ssh`, and no longer enables `vendored-openssl`. It keeps vendored libgit2 and static zlib. The OpenSSL-only NDK `ranlib` compatibility setup was removed from the workflow.
+
+This is appropriate only for the isolated diagnostic harness and an unauthenticated test endpoint. HTTP is unencrypted; do not send passwords, tokens, private repository credentials, or other secrets through it. The main GitSync application dependencies are unchanged.
+
+The first run triggered by the Cargo feature change (#73) was cancelled by a subsequent workflow-file update before a build result was produced. A successful build without OpenSSL is still pending.
+

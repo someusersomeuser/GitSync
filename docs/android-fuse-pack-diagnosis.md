@@ -227,3 +227,11 @@ The build workflow should produce the diagnostic APK only when the commit messag
 - This workstream is **planned, not implemented**. The existing diagnostic instrumentation remains the source of truth until the lightweight harness passes the acceptance gates above.
 - First implementation task: inspect the Android application ID, signing configuration and installed APK provenance; then choose between an update-compatible diagnostic variant and a side-by-side package. Do not create a second app ID and describe it as an in-place update.
 - The current assets/libgit2-logcat.log plus assets/log_0.log pair from APK build #55 proves the app-level clone failed with Zlib (5), but the native log lacks clone_begin, side-band records and inflate_failure. The harness must make this correlation gap impossible: capture logs for the complete run, not just a filtered tag dump detached from the app's run lifecycle.
+
+### Repository configuration inspected after drafting this proposal
+
+- Android namespace and release application ID are both `com.viscouspot.gitsync`.
+- The current debug build adds `.dev`, so its package is `com.viscouspot.gitsync.dev`; it is not an update to a release-installed `com.viscouspot.gitsync`.
+- The current workflow builds `flutter build apk --debug --target-platform=android-arm64`. It does not show a stable debug signing key being configured in the repository. CI-generated debug signing therefore must not be assumed compatible across builds.
+- Consequently, the current Test APK cannot be assumed to install over a release/Play install, and even repeated CI debug APKs may not be update-compatible if their debug signing certificate changes. This is a concrete likely contributor to the reinstall/settings-reset friction, but the installed package name and signing certificate on the test device still need to be checked.
+- The diagnostic harness should use an explicitly configured, stable signing identity for its intended install target. Do not commit a keystore or passwords; use protected CI secrets. If no compatible signing identity is available, a side-by-side package is safer than pretending update-in-place will work.

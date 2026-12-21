@@ -145,9 +145,20 @@ class MainActivity : Activity() {
                 ProcessBuilder("logcat", "-c").start().waitFor()
             }
             Log.i("GitSyncDiag", "clone_start run_id=$runId url=$url destination=$destination")
+            val destinationDir = File(destination)
+            val stagingDir = File(cacheDir, "gitsync-clone-$runId")
             val result = try {
-                File(destination).mkdirs()
-                nativeClone(url, destination)
+                stagingDir.deleteRecursively()
+                stagingDir.mkdirs()
+                val cloneResult = nativeClone(url, stagingDir.absolutePath)
+                if (cloneResult == "OK") {
+                    destinationDir.mkdirs()
+                    stagingDir.copyRecursively(destinationDir, overwrite = true)
+                    stagingDir.deleteRecursively()
+                    "OK"
+                } else {
+                    cloneResult
+                }
             } catch (error: Throwable) {
                 "ERROR: ${error.message}"
             }

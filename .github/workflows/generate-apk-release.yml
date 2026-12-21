@@ -106,6 +106,7 @@ jobs:
       - name: Fetch and instrument pinned libgit2 (diagnostic build)
         if: github.ref == 'refs/heads/diagnostics/fuse-pack-clone'
         run: |
+          python3 -m py_compile scripts/patch-libgit2-diagnostics.py scripts/extend-libgit2-diagnostics.py
           cargo fetch --manifest-path rust/Cargo.toml
           python3 scripts/patch-libgit2-diagnostics.py
           python3 scripts/extend-libgit2-diagnostics.py

@@ -91,15 +91,15 @@ def instrument(crate: Path) -> None:
         # actual logging statement rather than a hand-copied multi-line anchor:
         # the base patcher and upstream formatting can differ in whitespace.
         source, n = re.subn(
-            r'(?m)^(\\s*)GITSYNC_LOG\\(\\s*"\\[GITSYNC_LIBGIT2\\] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\\\n",\\s*\\n\\s*gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len\\);',
-            r'\\1GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\\\n",\\n\\1    gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);',
+            r'(?m)^(\s*)GITSYNC_LOG\(\s*"\[GITSYNC_LIBGIT2\] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\n",\s*\n\s*gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len\);',
+            r'\1GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",\n\1    gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);',
             source,
         )
         if n != 1:
             raise RuntimeError(f"{smart}: expected one base sideband log statement, found {n}")
         source, n = re.subn(
-            r'(?m)^(\\s*)\\+\\+gitsync_frame_seq;',
-            r'\\1++gitsync_frame_seq;\\n\\1char payload_sha256[65];\\n\\1gitsync_sha256_hex(p->data, p->len, payload_sha256);',
+            r'(?m)^(\s*)\+\+gitsync_frame_seq;',
+            r'\1++gitsync_frame_seq;\n\1char payload_sha256[65];\n\1gitsync_sha256_hex(p->data, p->len, payload_sha256);',
             source,
             count=1,
         )

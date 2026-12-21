@@ -122,15 +122,11 @@ def instrument(crate: Path) -> None:
     replace_lines(
         indexer,
         '''        ssize_t nb;
-        int saved_errno;
-        char chunk_sha256[65];
-        gitsync_sha256_hex(ptr, remaining_size, chunk_sha256);
         HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
                       remaining_size, offset));
-        saved_errno = errno;
-        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\n",
+        fprintf(stderr, "[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d\\n",
             idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
-            (long long)nb, saved_errno, chunk_sha256);''',
+            (long long)nb, errno);''',
         '''        ssize_t nb;
         int saved_errno;
         char chunk_sha256[65];
@@ -138,14 +134,14 @@ def instrument(crate: Path) -> None:
         HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
                       remaining_size, offset));
         saved_errno = errno;
-        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\\n",
             idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
             (long long)nb, saved_errno, chunk_sha256);
         if (nb > 0) {
             unsigned char *readback = malloc((size_t)nb);
             size_t readback_len = 0;
             if (!readback) {
-                GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify alloc_failed len=%lld\n", (long long)nb);
+                GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify alloc_failed len=%lld\\n", (long long)nb);
             } else {
                 while (readback_len < (size_t)nb) {
                     ssize_t nr = pread(idx->pack->mwf.fd, readback + readback_len,
@@ -159,11 +155,11 @@ def instrument(crate: Path) -> None:
                 if (readback_len == (size_t)nb) {
                     char readback_sha256[65];
                     gitsync_sha256_hex(readback, readback_len, readback_sha256);
-                    GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify fd=%d offset=%llu len=%zu sha256=%s match=%d\n",
+                    GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify fd=%d offset=%llu len=%zu sha256=%s match=%d\\n",
                         idx->pack->mwf.fd, (unsigned long long)offset, readback_len,
                         readback_sha256, strcmp(chunk_sha256, readback_sha256) == 0);
                 } else {
-                    GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify fd=%d offset=%llu requested=%lld actual=%zu errno=%d\n",
+                    GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify fd=%d offset=%llu requested=%lld actual=%zu errno=%d\\n",
                         idx->pack->mwf.fd, (unsigned long long)offset, (long long)nb,
                         readback_len, errno);
                 }

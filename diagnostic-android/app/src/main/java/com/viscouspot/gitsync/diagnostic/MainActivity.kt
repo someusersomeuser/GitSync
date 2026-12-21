@@ -10,6 +10,8 @@ import android.provider.MediaStore
 import android.util.Log
 import android.view.ViewGroup
 import android.widget.Button
+import android.text.Editable
+import android.text.TextWatcher
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -31,6 +33,7 @@ class MainActivity : Activity() {
     private external fun nativeClone(url: String, destination: String): String
 
     private val worker = Executors.newSingleThreadExecutor()
+    private val preferences by lazy { getSharedPreferences("diagnostic_settings", MODE_PRIVATE) }
     private lateinit var urlField: EditText
     private lateinit var pathField: EditText
     private lateinit var status: TextView
@@ -63,14 +66,16 @@ class MainActivity : Activity() {
         urlField = EditText(this).apply {
             hint = "HTTP or HTTPS repository URL"
             setSingleLine(true)
-            setText("http://")
+            setText(preferences.getString("repository_url", "http://"))
         }
+        urlField.addTextChangedListener(persistText("repository_url"))
         content.addView(urlField, matchWidth())
         pathField = EditText(this).apply {
             hint = "Clone destination"
             setSingleLine(true)
-            setText("/storage/emulated/0/Download/GitSyncDiagnosticClone")
+            setText(preferences.getString("destination_path", "/storage/emulated/0/Download/GitSyncDiagnosticClone"))
         }
+        pathField.addTextChangedListener(persistText("destination_path"))
         content.addView(pathField, matchWidth())
 
         content.addView(Button(this).apply {
@@ -91,6 +96,14 @@ class MainActivity : Activity() {
         }
         content.addView(status, matchWidth())
         setContentView(scroll)
+    }
+
+    private fun persistText(key: String): TextWatcher = object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            preferences.edit().putString(key, s?.toString().orEmpty()).apply()
+        }
+        override fun afterTextChanged(s: Editable?) = Unit
     }
 
     private fun matchWidth(): LinearLayout.LayoutParams =

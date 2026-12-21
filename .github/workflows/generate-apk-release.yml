@@ -131,10 +131,10 @@ jobs:
       - name: Build Test APK (arm64)
         run: |
           export CARGO_ENCODED_RUSTFLAGS=$(printf '%s\\x1f%s\\x1f%s' "--remap-path-prefix=$HOME/.cargo/registry/src=/cargo/registry/src" "--remap-path-prefix=$GITHUB_WORKSPACE=." "-Ccodegen-units=1")
-          flutter build apk --debug --target-platform="android-arm64"
+          flutter build apk --debug --target lib/diagnostic_main.dart --target-platform="android-arm64"
 
       - name: Upload Test APK to Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: test-gitsync-arm64
+          name: gitsync-diagnostic-arm64
           path: build/app/outputs/flutter-apk/app-debug.apk

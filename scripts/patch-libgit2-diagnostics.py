@@ -64,12 +64,12 @@ def enable_android_log(path: Path) -> None:
     if "GITSYNC_LOG(...)" in source:
         return
     support = (
-        "#ifdef __ANDROID__\\n"
-        "#include <android/log.h>\\n"
-        '#define GITSYNC_LOG(...) __android_log_print(ANDROID_LOG_ERROR, "GitSyncLibgit2", __VA_ARGS__)\\n'
-        "#else\\n"
-        "#include <stdio.h>\\n"
-        "#define GITSYNC_LOG(...) fprintf(stderr, __VA_ARGS__)\\n"
+        "#ifdef __ANDROID__\n"
+        "#include <android/log.h>\n"
+        '#define GITSYNC_LOG(...) __android_log_print(ANDROID_LOG_ERROR, "GitSyncLibgit2", __VA_ARGS__)\n'
+        "#else\n"
+        "#include <stdio.h>\n"
+        "#define GITSYNC_LOG(...) fprintf(stderr, __VA_ARGS__)\n"
         "#endif"
     )
     if "#include <stdio.h>" not in source:
@@ -89,9 +89,10 @@ def instrument(crate: Path) -> None:
     patch_once(
         build_script,
         '    let target = env::var("TARGET").unwrap();',
-        '    let target = env::var("TARGET").unwrap();\\n'
-        '    if target.contains("android") {\\n'
-        '        println!("cargo:rustc-link-lib=log");\\n'
+        '    let target = env::var("TARGET").unwrap();\n'
+        '    // GITSYNC_ANDROID_LOG_LINK: native diagnostics use Android logcat.\n'
+        '    if target.contains("android") {\n'
+        '        println!("cargo:rustc-link-lib=log");\n'
         '    }',
         "GITSYNC_ANDROID_LOG_LINK",
     )
@@ -171,10 +172,6 @@ def instrument(crate: Path) -> None:
         "GITSYNC_LIBGIT2] indexer_append",
     )
 
-    # Route diagnostic records to Android logcat; keep stderr on host builds.
-    for path in (smart, indexer, pack):
-        enable_android_log(path)
-
     # Preserve the underlying zlib diagnostic before pack.c replaces it with a generic error.
     add_include(pack, "#include <stdio.h>")
     patch_once(
@@ -194,6 +191,10 @@ def instrument(crate: Path) -> None:
         "        git_error_set(GIT_ERROR_ZLIB, \"error reading from the zlib stream\");",
         "inflate_failure",
     )
+
+    # Route diagnostic records to Android logcat; keep stderr on host builds.
+    for path in (smart, indexer, pack):
+        enable_android_log(path)
 
 
 def main() -> int:

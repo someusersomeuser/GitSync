@@ -124,7 +124,7 @@ def instrument(crate: Path) -> None:
         '''        ssize_t nb;
         HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
                       remaining_size, offset));
-        fprintf(stderr, "[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d\\n",
             idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
             (long long)nb, errno);''',
         '''        ssize_t nb;

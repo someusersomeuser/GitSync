@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId "com.viscouspot.gitsync.diagnostic"
-        minSdk 29
+        minSdk 30
         targetSdk 35
         versionCode 1
         versionName "1.0"

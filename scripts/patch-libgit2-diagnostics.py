@@ -59,7 +59,43 @@ def add_include(path: Path, header: str) -> None:
     path.write_text(source, encoding="utf-8")
 
 
+def enable_android_log(path: Path) -> None:
+    source = path.read_text(encoding="utf-8")
+    if "GITSYNC_LOG(...)" in source:
+        return
+    support = (
+        "#ifdef __ANDROID__\\n"
+        "#include <android/log.h>\\n"
+        '#define GITSYNC_LOG(...) __android_log_print(ANDROID_LOG_ERROR, "GitSyncLibgit2", __VA_ARGS__)\\n'
+        "#else\\n"
+        "#include <stdio.h>\\n"
+        "#define GITSYNC_LOG(...) fprintf(stderr, __VA_ARGS__)\\n"
+        "#endif"
+    )
+    if "#include <stdio.h>" not in source:
+        raise RuntimeError(f"{path}: expected stdio include before installing Android log sink")
+    source = source.replace("#include <stdio.h>", support, 1)
+    replacements = source.count("fprintf(stderr,")
+    if replacements == 0:
+        raise RuntimeError(f"{path}: no diagnostic fprintf calls found")
+    source = source.replace("fprintf(stderr,", "GITSYNC_LOG(")
+    path.write_text(source, encoding="utf-8")
+
+
 def instrument(crate: Path) -> None:
+    build_script = crate / "build.rs"
+    if not build_script.is_file():
+        raise RuntimeError(f"missing expected libgit2-sys build script: {build_script}")
+    patch_once(
+        build_script,
+        '    let target = env::var("TARGET").unwrap();',
+        '    let target = env::var("TARGET").unwrap();\\n'
+        '    if target.contains("android") {\\n'
+        '        println!("cargo:rustc-link-lib=log");\\n'
+        '    }',
+        "GITSYNC_ANDROID_LOG_LINK",
+    )
+
     root = crate / "libgit2" / "src"
     smart = root / "libgit2" / "transports" / "smart_protocol.c"
     indexer = root / "libgit2" / "indexer.c"
@@ -134,6 +170,10 @@ def instrument(crate: Path) -> None:
         "        (unsigned long long)idx->pack->mwf.size, size);\n",
         "GITSYNC_LIBGIT2] indexer_append",
     )
+
+    # Route diagnostic records to Android logcat; keep stderr on host builds.
+    for path in (smart, indexer, pack):
+        enable_android_log(path)
 
     # Preserve the underlying zlib diagnostic before pack.c replaces it with a generic error.
     add_include(pack, "#include <stdio.h>")

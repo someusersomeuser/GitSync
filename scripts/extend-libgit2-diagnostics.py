@@ -10,7 +10,7 @@ CRATE = "libgit2-sys-0.18.8+1.9.7"
 
 def replace_lines(path: Path, old: str, new: str, marker: str) -> None:
     source = path.read_text(encoding="utf-8")
-    if marker in source:
+    if f"GITSYNC_PATCH:{marker}" in source:
         return
     lines = source.splitlines(keepends=True)
     def normalize(line: str) -> str:
@@ -25,7 +25,7 @@ def replace_lines(path: Path, old: str, new: str, marker: str) -> None:
     ]
     if len(hits) != 1:
         raise RuntimeError(f"{path}: expected one anchor for {marker}, found {len(hits)}")
-    replacement = new.splitlines(keepends=True)
+    replacement = [f"/* GITSYNC_PATCH:{marker} */\n"] + new.splitlines(keepends=True)
     if replacement and not replacement[-1].endswith(("\n", "\r")):
         replacement[-1] += "\n"
     lines[hits[0]:hits[0] + len(wanted)] = replacement
@@ -86,13 +86,13 @@ def instrument(crate: Path) -> None:
         add_sha_support(path, is_zstream=(path == zstream))
 
     source = smart.read_text(encoding="utf-8")
-    if "sideband_data_sha256" not in source:
+    if "GITSYNC_PATCH:sideband_data_sha256" not in source:
         # Patch the block emitted by patch-libgit2-diagnostics.py. Match the
         # actual logging statement rather than a hand-copied multi-line anchor:
         # the base patcher and upstream formatting can differ in whitespace.
         source, n = re.subn(
             r'(?m)^(\s*)GITSYNC_LOG\(\s*"\[GITSYNC_LIBGIT2\] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\n",\s*\n\s*gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len\);',
-            r'\1GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",\n\1    gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);',
+            r'\1/* GITSYNC_PATCH:sideband_data_sha256 */\n\1GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",\n\1    gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);',
             source,
         )
         if n != 1:

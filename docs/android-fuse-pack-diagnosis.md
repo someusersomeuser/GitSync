@@ -174,3 +174,5 @@ A root-cause report must include:
 ## Clone-correlated log markers
 
 The Dart clone wrapper records `clone_start` and `clone_end` with a per-operation ID and the final success/error message in the regular application log. The native `GitSyncLibgit2` logcat capture remains a separate ZIP entry; these app-level records make it possible to distinguish a standalone ODB probe from a failed clone when correlating timestamps. Device verification is still required.
+
+The native transport instrumentation now emits `clone_begin id=N` and `clone_end id=N result=...` around `git_smart__download_pack`. Each decoded side-band DATA/append pair includes that native `clone_id`. Indexer `pwrite`, mmap, and zlib records do not yet carry an explicit ID; they must be interpreted only when timestamped between the matching native begin/end markers. The Dart wrapper separately logs its own `clone_start`/ `clone_end` ID and final user-visible error in the normal app log. These IDs are independent; correlate the two streams by timestamps, not by assuming the numeric IDs match.

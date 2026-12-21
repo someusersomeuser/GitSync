@@ -106,6 +106,27 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Configure persistent diagnostic APK signing
+        env:
+          DIAGNOSTIC_KEYSTORE_BASE64: ${{ secrets.DIAGNOSTIC_KEYSTORE_BASE64 }}
+          DIAGNOSTIC_KEYSTORE_PASSWORD: ${{ secrets.DIAGNOSTIC_KEYSTORE_PASSWORD }}
+          DIAGNOSTIC_KEY_ALIAS: ${{ secrets.DIAGNOSTIC_KEY_ALIAS }}
+          DIAGNOSTIC_KEY_PASSWORD: ${{ secrets.DIAGNOSTIC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in DIAGNOSTIC_KEYSTORE_BASE64 DIAGNOSTIC_KEYSTORE_PASSWORD DIAGNOSTIC_KEY_ALIAS DIAGNOSTIC_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/gitsync-diagnostic.keystore"
+          printf '%s' "$DIAGNOSTIC_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          echo "DIAGNOSTIC_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "DIAGNOSTIC_KEYSTORE_PASSWORD=$DIAGNOSTIC_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "DIAGNOSTIC_KEY_ALIAS=$DIAGNOSTIC_KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "DIAGNOSTIC_KEY_PASSWORD=$DIAGNOSTIC_KEY_PASSWORD" >> "$GITHUB_ENV"
+
       - name: Build native Kotlin APK
         run: gradle --no-daemon -p diagnostic-android assembleDebug
 

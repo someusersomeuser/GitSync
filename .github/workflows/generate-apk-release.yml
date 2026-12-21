@@ -44,6 +44,10 @@ jobs:
       contents: write
 
     steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
       - uses: actions/cache@v6
         with:
           path: |
@@ -53,10 +57,6 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
           key: ${{ runner.os }}-native-diagnostic-${{ hashFiles('diagnostic-rust/Cargo.toml', 'diagnostic-rust/Cargo.lock', 'diagnostic-android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
-
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
@@ -86,6 +86,9 @@ jobs:
           rustup target add aarch64-linux-android
           export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/diagnostic-android"
           export NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          ln -sf "$NDK_BIN/llvm-ranlib" "$NDK_BIN/aarch64-linux-android-ranlib"
+          ln -sf "$NDK_BIN/llvm-ar" "$NDK_BIN/aarch64-linux-android-ar"
+          export PATH="$NDK_BIN:$PATH"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android29-clang"
           export CC_aarch64_linux_android="$NDK_BIN/aarch64-linux-android29-clang"
           export AR_aarch64_linux_android="$NDK_BIN/llvm-ar"

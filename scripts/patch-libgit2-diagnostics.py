@@ -114,9 +114,18 @@ def instrument(crate: Path) -> None:
         "    struct network_packetsize_payload npp = {0};\n"
         "    unsigned long long gitsync_frame_seq = 0;\n"
         "    unsigned long long gitsync_pack_offset = 0;\n"
-        "    GITSYNC_LOG(\"[GITSYNC_LIBGIT2] android_log_sink_probe git_smart__download_pack entered\\n\");",
+        "    static unsigned long long gitsync_next_clone_id = 0;\n"
+        "    unsigned long long gitsync_clone_id = ++gitsync_next_clone_id;\n"
+        "    GITSYNC_LOG(\"[GITSYNC_LIBGIT2] clone_begin id=%llu\\n\", gitsync_clone_id);",
         "gitsync_frame_seq",
     )
+    patch_once(
+        smart,
+        "done:\\n\\tif (writepack)",
+        "done:\\n\\tGITSYNC_LOG(\"[GITSYNC_LIBGIT2] clone_end id=%llu result=%d\\\\n\", gitsync_clone_id, error);\\n\\tif (writepack)",
+        "clone_end",
+    )
+
     patch_once(
         smart,
         "            } else if (pkt->type == GIT_PKT_DATA) {\n"
@@ -130,11 +139,11 @@ def instrument(crate: Path) -> None:
         "\n"
         "                if (p->len) {\n"
         "                    ++gitsync_frame_seq;\n"
-        "                    fprintf(stderr, \"[GITSYNC_LIBGIT2] sideband_data seq=%llu pack_offset=%llu payload_len=%zu\\n\",\n"
-        "                        gitsync_frame_seq, gitsync_pack_offset, p->len);\n"
+        "                    GITSYNC_LOG(\"[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\n\",\n"
+        "                        gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len);\n"
         "                    error = writepack->append(writepack, p->data, p->len, stats);\n"
-        "                    fprintf(stderr, \"[GITSYNC_LIBGIT2] sideband_append seq=%llu result=%d\\n\",\n"
-        "                        gitsync_frame_seq, error);\n"
+        "                    GITSYNC_LOG(\"[GITSYNC_LIBGIT2] sideband_append clone_id=%llu seq=%llu result=%d\\n\",\n"
+        "                        gitsync_clone_id, gitsync_frame_seq, error);\n"
         "                    if (error >= 0)\n"
         "                        gitsync_pack_offset += p->len;\n"
         "                }\n"

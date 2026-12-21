@@ -366,6 +366,8 @@ class GitManager {
     final result = await _runWithLock(GitManagerRs.stringRunWithLock, dirPath: repoPath, expectGitDir: false, await repoIndex, LogType.Clone, (
       dirPath,
     ) async {
+      final cloneRunId = DateTime.now().microsecondsSinceEpoch;
+      Logger.gmLog("clone_start id=$cloneRunId repoPath=$dirPath", type: LogType.Clone);
       try {
         await GitManagerRs.cloneRepository(
           url: repoUrl,
@@ -379,8 +381,10 @@ class GitManager {
           cloneProgressCallback: cloneProgressCallback,
           log: _logWrapper,
         );
+        Logger.gmLog("clone_end id=$cloneRunId result=success", type: LogType.Clone);
         return "";
       } on AnyhowException catch (e, stackTrace) {
+        Logger.gmLog("clone_end id=$cloneRunId result=error message=${e.message}", type: LogType.Clone);
         Logger.logError(LogType.Clone, e.message, stackTrace, causeError: false);
         return await _getErrorContent(e.message) ?? e.message.split(";").first;
       }

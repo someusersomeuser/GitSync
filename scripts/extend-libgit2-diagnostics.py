@@ -87,7 +87,7 @@ def instrument(crate: Path) -> None:
         '''                    char payload_sha256[65];
                     ++gitsync_frame_seq;
                     gitsync_sha256_hex(p->data, p->len, payload_sha256);
-                    GITSYNC_LOG( "[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",
+                    GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",
                         gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);''',
         "sideband_data_sha256",
     )
@@ -97,7 +97,7 @@ def instrument(crate: Path) -> None:
         '''        ssize_t nb;
         HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
                       remaining_size, offset));
-        GITSYNC_LOG( "[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d\\n",
             idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
             (long long)nb, errno);''',
         '''        ssize_t nb;
@@ -107,7 +107,7 @@ def instrument(crate: Path) -> None:
         HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
                       remaining_size, offset));
         saved_errno = errno;
-        GITSYNC_LOG( "[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\\n",
             idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
             (long long)nb, saved_errno, chunk_sha256);''',
         "pwrite_sha256",
@@ -115,12 +115,12 @@ def instrument(crate: Path) -> None:
 
     replace_lines(
         indexer,
-        '''    GITSYNC_LOG( "[GITSYNC_LIBGIT2] indexer_append before_offset=%llu len=%zu\\n",
+        '''    GITSYNC_LOG("[GITSYNC_LIBGIT2] indexer_append before_offset=%llu len=%zu\\n",
         (unsigned long long)idx->pack->mwf.size, size);''',
         '''    {
         char append_sha256[65];
         gitsync_sha256_hex(data, size, append_sha256);
-        GITSYNC_LOG( "[GITSYNC_LIBGIT2] indexer_append before_offset=%llu len=%zu sha256=%s\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] indexer_append before_offset=%llu len=%zu sha256=%s\\n",
             (unsigned long long)idx->pack->mwf.size, size, append_sha256);
     }''',
         "indexer_append_sha256",
@@ -130,7 +130,7 @@ def instrument(crate: Path) -> None:
         pack,
         '''    if ((error = git_zstream_set_input(&obj->zstream, in, window_len)) < 0 ||
         (error = git_zstream_get_output_chunk(buffer, &len, &obj->zstream)) < 0) {
-        GITSYNC_LOG( "[GITSYNC_LIBGIT2] inflate_failure pack_offset=%llu window_len=%u error=%d zerr=%d zmsg=%s in_len=%zu avail_in=%u avail_out=%u total_in=%lu total_out=%lu\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] inflate_failure pack_offset=%llu window_len=%u error=%d zerr=%d zmsg=%s in_len=%zu avail_in=%u avail_out=%u total_in=%lu total_out=%lu\\n",
             (unsigned long long)obj->curpos, window_len, error, obj->zstream.zerr,
             obj->zstream.z.msg ? obj->zstream.z.msg : "(null)", obj->zstream.in_len,
             obj->zstream.z.avail_in, obj->zstream.z.avail_out,
@@ -144,10 +144,10 @@ def instrument(crate: Path) -> None:
         gitsync_sha256_hex(in, window_len, mmap_sha256);
         if ((error = git_zstream_set_input(&obj->zstream, in, window_len)) >= 0)
             error = git_zstream_get_output_chunk(buffer, &len, &obj->zstream);
-        GITSYNC_LOG( "[GITSYNC_LIBGIT2] pack_mmap_read offset=%llu window_len=%u sha256=%s result=%d\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] pack_mmap_read offset=%llu window_len=%u sha256=%s result=%d\\n",
             (unsigned long long)obj->curpos, window_len, mmap_sha256, error);
         if (error < 0)
-            GITSYNC_LOG( "[GITSYNC_LIBGIT2] inflate_failure pack_offset=%llu window_len=%u error=%d zerr=%d zmsg=%s in_len_before=%zu in_len_after=%zu consumed=%zu avail_in=%u avail_out=%u total_in_delta=%lu total_out_delta=%lu adler=%lu data_type=%d\\n",
+            GITSYNC_LOG("[GITSYNC_LIBGIT2] inflate_failure pack_offset=%llu window_len=%u error=%d zerr=%d zmsg=%s in_len_before=%zu in_len_after=%zu consumed=%zu avail_in=%u avail_out=%u total_in_delta=%lu total_out_delta=%lu adler=%lu data_type=%d\\n",
                 (unsigned long long)obj->curpos, window_len, error, obj->zstream.zerr,
                 obj->zstream.z.msg ? obj->zstream.z.msg : "(null)", in_before, obj->zstream.in_len,
                 in_before - obj->zstream.in_len, obj->zstream.z.avail_in, obj->zstream.z.avail_out,
@@ -172,7 +172,7 @@ def instrument(crate: Path) -> None:
         const void *input_ptr = zstream->z.next_in;
         gitsync_sha256_hex(input_ptr, input_before, input_sha256);
         zstream->zerr = inflate(&zstream->z, zstream->flush);
-        GITSYNC_LOG( "[GITSYNC_LIBGIT2] zlib_inflate input_len=%u input_sha256=%s consumed=%u remaining=%u output_capacity=%u produced=%u zerr=%d zmsg=%s total_in=%lu total_out=%lu adler=%lu data_type=%d\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] zlib_inflate input_len=%u input_sha256=%s consumed=%u remaining=%u output_capacity=%u produced=%u zerr=%d zmsg=%s total_in=%lu total_out=%lu adler=%lu data_type=%d\\n",
             input_before, input_sha256, input_before - zstream->z.avail_in, zstream->z.avail_in,
             output_before, output_before - zstream->z.avail_out, zstream->zerr,
             zstream->z.msg ? zstream->z.msg : "(null)",

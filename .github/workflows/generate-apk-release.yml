@@ -4,8 +4,8 @@ on:
   push:
     branches:
       - diagnostics/fuse-pack-clone
-    # Build only when an APK input changes. Docs, plans, and other metadata-only
-    # commits must not consume an Android runner.
+    # The job itself additionally requires [build-apk] in the head commit.
+    # Keep path filters so docs-only commits do not even queue a runner.
     paths:
       - 'rust/**'
       - 'lib/**'
@@ -36,6 +36,9 @@ concurrency:
 
 jobs:
   build:
+    # Push builds require the explicit commit-message keyword. Manual runs and
+    # version tags remain available for intentional release builds.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[build-apk]')
     runs-on: ubuntu-latest
 
     permissions:

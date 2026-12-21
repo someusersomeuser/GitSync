@@ -692,6 +692,29 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                             ? <File>[]
                             : logsDir.listSync().whereType<File>().where((f) => f.path.endsWith('.log')).toList();
 
+                        // libgit2 writes native diagnostics to Android logcat,
+                        // not to mixin_logger's files. Export its dedicated tag too.
+                        if (Platform.isAndroid) {
+                          final nativeLogFile = File('${dir.path}/libgit2-logcat.log');
+                          try {
+                            final result = await Process.run(
+                              '/system/bin/logcat',
+                              ['-d', '-v', 'threadtime', '-s', 'GitSyncLibgit2:E'],
+                              runInShell: false,
+                            );
+                            final nativeLogs = result.stdout.toString().trim();
+                            await nativeLogFile.writeAsString(
+                              result.exitCode == 0
+                                  ? 'Android logcat tag: GitSyncLibgit2\\n'
+                                      '${nativeLogs.isEmpty ? "(no GitSyncLibgit2 records in logcat buffer)" : nativeLogs}\\n'
+                                  : 'Android logcat unavailable: exit ${result.exitCode}\\n${result.stderr}',
+                            );
+                          } catch (error) {
+                            await nativeLogFile.writeAsString('Android logcat unavailable: $error\\n');
+                          }
+                          files.add(nativeLogFile);
+                        }
+
                         if (files.isEmpty) {
                           Fluttertoast.showToast(msg: t.noLogFilesFound, toastLength: Toast.LENGTH_SHORT, gravity: null);
                           return;

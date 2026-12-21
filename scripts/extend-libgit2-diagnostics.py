@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Extend the pinned libgit2 diagnostic patch with SHA-256 byte-boundary checks."""
 from pathlib import Path
+import re
 import os
 import sys
 
@@ -12,10 +13,15 @@ def replace_lines(path: Path, old: str, new: str, marker: str) -> None:
     if marker in source:
         return
     lines = source.splitlines(keepends=True)
-    wanted = [line.strip() for line in old.splitlines()]
+    def normalize(line: str) -> str:
+        line = line.strip()
+        # The base patcher preserves an optional space after GITSYNC_LOG(.
+        return re.sub(r'GITSYNC_LOG\(\s*"', 'GITSYNC_LOG("', line)
+
+    wanted = [normalize(line) for line in old.splitlines()]
     hits = [
         i for i in range(len(lines) - len(wanted) + 1)
-        if [x.strip() for x in lines[i:i + len(wanted)]] == wanted
+        if [normalize(x) for x in lines[i:i + len(wanted)]] == wanted
     ]
     if len(hits) != 1:
         raise RuntimeError(f"{path}: expected one anchor for {marker}, found {len(hits)}")

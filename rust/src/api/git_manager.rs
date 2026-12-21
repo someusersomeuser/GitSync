@@ -1063,6 +1063,36 @@ fn snapshot_live_pack(path: &Path, root: &Path, progress: i32) -> String {
     )
 }
 
+#[cfg(test)]
+mod pack_snapshot_tests {
+    use super::snapshot_live_pack;
+    use std::{fs, path::PathBuf};
+    use uuid::Uuid;
+
+    #[test]
+    fn snapshot_finds_extensionless_libgit2_temporary_pack_in_git_dir() {
+        let root = std::env::temp_dir().join(format!("gitsync-pack-snapshot-{}", Uuid::new_v4()));
+        let repository = root.join("destination");
+        let pack_dir = repository.join(".git").join("objects").join("pack");
+        let snapshot_dir = root.join("snapshots");
+        fs::create_dir_all(&pack_dir).expect("create git pack directory");
+        let source = pack_dir.join("pack_git2_fixture");
+        let expected = b"PACK\0\0\0\2fixture bytes";
+        fs::write(&source, expected).expect("write extensionless temporary pack");
+
+        let report = snapshot_live_pack(&repository, &snapshot_dir, 61);
+        assert!(report.starts_with("live_pack_snapshot="), "{report}");
+        let saved = report
+            .strip_prefix("live_pack_snapshot=")
+            .and_then(|value| value.split_whitespace().next())
+            .map(PathBuf::from)
+            .expect("snapshot path in report");
+        assert_eq!(fs::read(saved).expect("read snapshot"), expected);
+
+        let _ = fs::remove_dir_all(root);
+    }
+}
+
 #[cfg(debug_assertions)]
 fn replay_saved_pack_indexer(pack: &Path, private_root: &Path, shared_root: &Path) -> String {
     use std::io::Write;

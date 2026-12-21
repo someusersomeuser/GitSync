@@ -86,8 +86,7 @@ jobs:
           rustup target add aarch64-linux-android
           export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/diagnostic-android"
           export NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          ln -sf "$NDK_BIN/llvm-ranlib" "$NDK_BIN/aarch64-linux-android-ranlib"
-          ln -sf "$NDK_BIN/llvm-ar" "$NDK_BIN/aarch64-linux-android-ar"
+          bash scripts/prepare-android-ndk-tools.sh
           export PATH="$NDK_BIN:$PATH"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android29-clang"
           export CC_aarch64_linux_android="$NDK_BIN/aarch64-linux-android29-clang"

@@ -169,3 +169,8 @@ A root-cause report must include:
 - Phase 2–5: **not started**.
 - Existing complete-pack ODB read probe passed on private and shared storage, but it does not test the streaming write/read race.
 - No root cause or fix has been established.
+
+
+## Clone-correlated log markers
+
+The Dart clone wrapper records `clone_start` and `clone_end` with a per-operation ID and the final success/error message in the regular application log. The native `GitSyncLibgit2` logcat capture remains a separate ZIP entry; these app-level records make it possible to distinguish a standalone ODB probe from a failed clone when correlating timestamps. Device verification is still required.

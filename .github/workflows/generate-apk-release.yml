@@ -2,31 +2,8 @@ name: Release OSS (APK)
 
 on:
   push:
-    branches:
-      - diagnostics/fuse-pack-clone
-    # The job itself additionally requires [build-apk] in the head commit.
-    # Keep path filters so docs-only commits do not even queue a runner.
-    paths:
-      - 'rust/**'
-      - 'lib/**'
-      - 'android/**'
-      - 'assets/**'
-      - 'fonts/**'
-      - 'rust_builder/**'
-      - 'integration_test/**'
-      - 'scripts/**'
-      - 'pubspec.yaml'
-      - 'pubspec.lock'
-      - 'Cargo.toml'
-      - 'Cargo.lock'
-      - 'analysis_options.yaml'
-      - 'flutter_rust_bridge.yaml'
-      - 'flutter_launcher_icons.yaml'
-      - '.fvmrc'
-      - 'fvm_config.json'
-      - 'l10n.yaml'
     tags:
-      - v*
+      - 'v*'
 
   workflow_dispatch:
 
@@ -36,9 +13,8 @@ concurrency:
 
 jobs:
   build:
-    # Push builds require the explicit commit-message keyword. Manual runs and
-    # version tags remain available for intentional release builds.
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || contains(github.event.head_commit.message, '[build-apk]')
+    # Only version tags and explicit manual dispatches may build.
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
 
     permissions:

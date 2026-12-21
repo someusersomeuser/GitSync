@@ -87,8 +87,8 @@ def instrument(crate: Path) -> None:
         '''                    char payload_sha256[65];
                     ++gitsync_frame_seq;
                     gitsync_sha256_hex(p->data, p->len, payload_sha256);
-                    GITSYNC_LOG( "[GITSYNC_LIBGIT2] sideband_data seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",
-                        gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);''',
+                    GITSYNC_LOG( "[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu sha256=%s\\n",
+                        gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len, payload_sha256);''',
         "sideband_data_sha256",
     )
 

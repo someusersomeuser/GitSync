@@ -710,7 +710,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                           context: context,
                           builder: (dialogContext) => AlertDialog(
                             title: Text(t.shareLogs),
-                            content: const Text('Choose how to export the log archive.'),
+                            content: const SizedBox.shrink(),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(dialogContext, 'email'),
@@ -718,7 +718,7 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(dialogContext, 'files'),
-                                child: const Text('Save to files'),
+                                child: Text(t.saveArchive),
                               ),
                             ],
                           ),

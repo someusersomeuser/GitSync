@@ -176,3 +176,54 @@ A root-cause report must include:
 The Dart clone wrapper records `clone_start` and `clone_end` with a per-operation ID and the final success/error message in the regular application log. The native `GitSyncLibgit2` logcat capture remains a separate ZIP entry; these app-level records make it possible to distinguish a standalone ODB probe from a failed clone when correlating timestamps. Device verification is still required.
 
 The native transport instrumentation now emits `clone_begin id=N` and `clone_end id=N result=...` around `git_smart__download_pack`. Each decoded side-band DATA/append pair includes that native `clone_id`. Indexer `pwrite`, mmap, and zlib records do not yet carry an explicit ID; they must be interpreted only when timestamped between the matching native begin/end markers. The Dart wrapper separately logs its own `clone_start`/ `clone_end` ID and final user-visible error in the normal app log. These IDs are independent; correlate the two streams by timestamps, not by assuming the numeric IDs match.
+
+## Lightweight Android diagnostic app (proposed next workstream)
+
+The current full GitSync APK is an unnecessarily heavy vehicle for repeating one clone experiment. Add a dedicated diagnostic entry point/app whose only job is to reproduce the libgit2 clone and export evidence. Keep it separate from production UI and background services, but reuse the same pinned Rust/git2/libgit2 code and diagnostic patchers so that the test exercises the same native implementation.
+
+### Minimal UI
+
+One screen, no navigation or account setup:
+- **Clone destination** — editable path, defaulting to a safe test directory on shared storage (the user can change it).
+- **Log destination** — editable folder/path, defaulting to a dedicated diagnostics folder in shared storage.
+- **Test** — runs the fixed mock-server/fixture clone scenario, shows current phase and final result, and prevents overlapping runs.
+
+The harness must not silently switch the requested destination to app-private storage. It must report the canonical destination path and whether the target is app-private or shared storage before starting.
+
+### Log export
+
+After every run (success or failure), automatically write a uniquely named run directory containing:
+- ordinary app/test-run log with run ID, timestamps, app build/commit, Android/device metadata, selected paths, fixture ID and final error;
+- GitSyncLibgit2 native logcat records for the same run;
+- available pack snapshot(s), metadata and SHA-256 fingerprints;
+- a small manifest describing which artifacts were captured and which were unavailable.
+
+Write to a user-visible external location such as Documents/GitSyncDiagnostics or Download/GitSyncDiagnostics, using Android's Storage Access Framework or MediaStore as appropriate for the supported Android versions. Do not rely on broad legacy storage permissions. Export must be best-effort and must never overwrite an earlier run; show the resulting directory/URI and report partial export failures explicitly.
+
+### Installation and preservation of existing settings
+
+The desired update-in-place behavior requires the diagnostic APK to use the **same Android application ID and signing certificate** as the installed GitSync APK, and a compatible/increased versionCode. Android then treats it as an update and normally preserves app data. A different application ID installs side-by-side but does not inherit the existing app's settings. A different signing certificate cannot update the installed app and may force an uninstall, so this must be verified before implementation.
+
+Important caveat: an APK signed with the CI's ephemeral debug keystore will not reliably update an APK signed by another key (including a Play-installed build). First identify the actual distribution/signing path used on the test device. Do not claim settings preservation until an update-over-existing-install test confirms it. If the installed build comes from Play, the diagnostic build must use a signing route compatible with that installed package; otherwise offer a side-by-side harness rather than asking the user to uninstall and lose data.
+
+### Keeping builds short
+
+A separate screen alone will not make the native build fast: the pinned Rust/libgit2 library is the essential code under test and must still be compiled for Android. The harness should avoid compiling production-only Flutter UI, integrations, background services, code generation, release assets and unrelated features where technically possible. Prefer a small dedicated Flutter target or native Android shell linked to the same Rust diagnostic library, with Cargo/Gradle caches retained. Measure each CI stage before and after; do not remove Rust tests or change libgit2 versions merely to shorten the build.
+
+The build workflow should produce the diagnostic APK only when the commit message contains [build-apk] (or on manual dispatch, if retained). Documentation-only changes must not start an Android build. Keep the existing full-app build available separately until the harness is validated.
+
+### Acceptance gates
+
+1. Confirm application ID, signing certificate fingerprint and version-code behavior against the APK currently installed on the test device.
+2. Build the smallest viable harness while linking the exact same pinned Rust/git2/libgit2 implementation and instrumentation.
+3. Verify that installing it over the existing app succeeds without uninstalling and that existing settings/data remain intact. If signature compatibility cannot be guaranteed, use a side-by-side package and explicitly record that it has separate settings.
+4. Verify one-button clone execution against the same mock fixture, for both shared and private destinations.
+5. Verify native and app logs carry a common run ID (or an unambiguous correlation manifest), and include the actual clone failure rather than only an ODB probe.
+6. Verify automatic export to the selected external folder on the supported Android versions, including a failure run and a partial-export case.
+7. Compare clean and cached CI build times. Set a practical target only after measuring; the goal is to remove unnecessary Flutter/app work, not to promise a sub-minute build while compiling the same Rust dependency.
+
+### Status
+
+- This workstream is **planned, not implemented**. The existing diagnostic instrumentation remains the source of truth until the lightweight harness passes the acceptance gates above.
+- First implementation task: inspect the Android application ID, signing configuration and installed APK provenance; then choose between an update-compatible diagnostic variant and a side-by-side package. Do not create a second app ID and describe it as an in-place update.
+- The current assets/libgit2-logcat.log plus assets/log_0.log pair from APK build #55 proves the app-level clone failed with Zlib (5), but the native log lacks clone_begin, side-band records and inflate_failure. The harness must make this correlation gap impossible: capture logs for the complete run, not just a filtered tag dump detached from the app's run lifecycle.

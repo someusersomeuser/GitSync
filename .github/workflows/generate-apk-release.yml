@@ -77,6 +77,9 @@ jobs:
         if: github.ref == 'refs/heads/diagnostics/fuse-pack-clone'
         run: |
           python3 -m py_compile scripts/patch-libgit2-diagnostics.py scripts/extend-libgit2-diagnostics.py
+          # Cargo's registry source tree is cached. Never patch a cached extraction:
+          # remove this exact crate so cargo fetch unpacks a pristine copy from its .crate archive.
+          find "${CARGO_HOME:-$HOME/.cargo}/registry/src" -mindepth 2 -maxdepth 2 -type d -name 'libgit2-sys-0.18.8+1.9.7' -prune -exec rm -rf {} +
           cargo fetch --manifest-path diagnostic-rust/Cargo.toml
           python3 scripts/patch-libgit2-diagnostics.py
           python3 scripts/extend-libgit2-diagnostics.py

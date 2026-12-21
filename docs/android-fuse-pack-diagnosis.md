@@ -138,11 +138,14 @@ A root-cause report must include:
 
 ## Current status
 
-- Phase 0: **implementation in progress; not yet validated on Android**.
+- Phase 0: **capture path exercised on Android; complete failing-pack preservation not yet achieved**.
   - Fixed temporary-pack discovery to include extensionless `pack_git2_*` files and both worktree/bare git-dir pack layouts.
   - Added a Rust regression test for capturing an extensionless `pack_git2_*` file under `.git/objects/pack`.
   - Made each clone use a unique snapshot directory and retained the most recent successful pre-cleanup snapshot path so the failure handler can replay it after libgit2 removes its temporary file.
-  - Still required: verify the Rust test/build in CI, run on the affected Android device, and confirm the failing snapshot is present and replayed. SHA-256 verification of the preserved snapshot is also still required.
-- Phase 1–5: **not started**.
+  - Android run `log_0(9).log` confirms that the extensionless temporary file is found and copied into the per-run private snapshot directory. After the clone fails, the handler successfully reuses the last snapshot even though the original pack directory is already unavailable.
+  - The preserved snapshot is only 65,514 bytes. Its size and trailing bytes remain unchanged through progress `61/71`; it is not a complete pack. `pack_io=OK` confirms ordinary sequential/seek reads of the snapshot, not pack validity. Reindexing the snapshot fails identically in private and shared storage with `missing trailer at the end of the pack`.
+  - The clone error remains `error reading from the zlib stream; class=Zlib (5)`. The complete-pack ODB probe still succeeds in both storage locations. These observations narrow the failure to the streaming/indexing path but do not identify the first faulty operation.
+  - Still required: establish why the temporary file remains 65,514 bytes while the indexer reports 61 objects, preserve the complete input at the point of failure (or capture writer input), add SHA-256/chunk hashes, verify Rust test/build in CI, and inspect the captured artifact independently.
+- Phase 1–5: **not started**. The next experiment must instrument the libgit2 side-band demultiplexer and pack-writer boundary; app progress callbacks do not reveal raw frame boundaries or prove which bytes reached the writer.
 - Existing complete-pack ODB read probe passed on private and shared storage, but it does not test the streaming write/read race.
 - No root cause or fix has been established.

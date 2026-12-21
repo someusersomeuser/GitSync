@@ -80,6 +80,35 @@ def instrument(crate: Path) -> None:
     indexer = root / "libgit2" / "indexer.c"
     pack = root / "libgit2" / "pack.c"
     zstream = root / "util" / "zstream.c"
+    posix = root / "util" / "posix.c"
+    # Instrument the actual NO_MMAP implementation, not just pack-window callers.
+    posix_source = posix.read_text(encoding="utf-8")
+    if "GITSYNC_PATCH:no_mmap_runtime_probe" not in posix_source:
+        marker = '#ifdef NO_MMAP\n\n#include "map.h"\n'
+        if marker not in posix_source:
+            raise RuntimeError(f"{posix}: NO_MMAP implementation anchor missing")
+        probe = marker + '''
+/* GITSYNC_PATCH:no_mmap_runtime_probe */
+#ifdef __ANDROID__
+#include <android/log.h>
+#define GITSYNC_NOMMAP_LOG(...) __android_log_print(ANDROID_LOG_ERROR, "GitSyncLibgit2", __VA_ARGS__)
+#else
+#include <stdio.h>
+#define GITSYNC_NOMMAP_LOG(...) fprintf(stderr, __VA_ARGS__)
+#endif
+'''
+        posix_source = posix_source.replace(marker, probe, 1)
+        fn = 'int p_mmap(git_map *out, size_t len, int prot, int flags, int fd, off64_t offset)\n{\n'
+        if fn not in posix_source:
+            raise RuntimeError(f"{posix}: p_mmap function anchor missing")
+        posix_source = posix_source.replace(fn, fn + '''\tstatic int gitsync_logged_no_mmap = 0;
+\tif (!gitsync_logged_no_mmap) {
+\t\tGITSYNC_NOMMAP_LOG("[GITSYNC_LIBGIT2] NO_MMAP pread-backed p_mmap active\\n");
+\t\tgitsync_logged_no_mmap = 1;
+\t}
+''', 1)
+        posix.write_text(posix_source, encoding="utf-8")
+
     for path in (smart, indexer, pack, zstream):
         if not path.is_file():
             raise RuntimeError(f"missing source: {path}")
@@ -267,6 +296,9 @@ def main() -> None:
                 "sideband_data clone_id=%llu",
             ],
         }
+        posix_text = posix.read_text(encoding="utf-8")
+        if "GITSYNC_PATCH:no_mmap_runtime_probe" not in posix_text or "NO_MMAP pread-backed p_mmap active" not in posix_text:
+            raise RuntimeError(f"{posix}: NO_MMAP runtime probe missing")
         for path, required in checks.items():
             text = path.read_text(encoding="utf-8")
             missing = [needle for needle in required if needle not in text]

@@ -263,3 +263,21 @@ The capture includes app-side clone lifecycle/progress/sideband messages and att
 3. Verify that updating in place preserves app data; if signing differs, stop and plan a safe migration rather than uninstalling.
 4. On device, clone the same mock repository to shared and private destinations; confirm the exported file contains matching app run ID, native clone/sideband markers, indexer writes, mmap/zlib records, and final status.
 5. Measure build stages against the full-app build. Only split into a standalone Flutter project or native Android shell if this entrypoint does not materially reduce build time.
+
+## Standalone Kotlin diagnostic app — implementation started
+
+A separate native Android project now lives under `diagnostic-android/`; its JNI Rust library is in `diagnostic-rust/`. This is no longer the reduced Flutter entrypoint. The CI workflow is being changed to build this project directly, without installing Flutter, running Dart dependency resolution, generating Flutter-Rust-Bridge bindings, running the full Flutter analyzer, or compiling the production Flutter application.
+
+Current implementation:
+- Native Kotlin Activity with HTTPS repository URL and clone destination path fields.
+- Native Rust JNI entrypoint using `git2 = 0.21.0`, with vendored libgit2/OpenSSL, HTTPS, SSH and static zlib features aligned with the main Rust crate.
+- CI runs the existing fail-closed libgit2 diagnostic patcher against the pinned `libgit2-sys 0.18.8+1.9.7` source before compiling the JNI library.
+- Arm64-only APK; separate package ID `com.viscouspot.gitsync.diagnostic`, so it installs side-by-side and does not require changing or uninstalling GitSync.
+- The app requests Android's all-files access special permission to test a raw shared-storage destination such as `/storage/emulated/0/Download/...`.
+- After each clone it collects `GitSyncLibgit2` and `GitSyncDiag` logcat tags and saves a report automatically under `Downloads/GitSyncDiagnostics` through MediaStore.
+- The current harness is unauthenticated HTTPS only; use a public repository or mock server that does not require credentials.
+
+Build status at the time of this update: CI run #67 is queued. A successful CI APK build is not yet confirmed, and there has been no device-side verification of JNI loading, shared-storage permission, clone behavior, or automatic log export. Do not treat the implementation as complete until the APK is installed and the same mock clone is run against both shared and private destinations.
+
+Expected build-time savings are not yet measured. The expensive native libgit2/Rust compile remains by design; the Flutter engine, plugin graph, FRB code generation, Dart package resolution, and production UI compilation are removed from this diagnostic APK path.
+

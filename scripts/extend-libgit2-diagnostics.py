@@ -274,6 +274,7 @@ def main() -> None:
         raise RuntimeError(f"{CRATE} not found; run cargo fetch first")
     for crate in matches:
         instrument(crate)
+        posix = crate / "libgit2" / "src" / "util" / "posix.c"
 
         # Fail closed: the APK must never be built unless every diagnostic
         # probe is present in the exact source tree Cargo will compile.

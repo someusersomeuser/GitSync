@@ -10,4 +10,6 @@ crate-type = ["cdylib"]
 [dependencies]
 git2 = { version = "=0.21.0", default-features = false, features = ["vendored-libgit2", "vendored-openssl", "https", "ssh"] }
 jni = { version = "=0.21.1", default-features = false }
+# Keep the patcher on the exact libgit2 release used by the main application lockfile.
+libgit2-sys = { version = "=0.18.8", default-features = false }
 libz-sys = { version = "1.1", features = ["static"] }

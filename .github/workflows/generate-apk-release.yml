@@ -7,6 +7,8 @@ on:
     # Only application/build inputs should queue a runner.
     paths:
       - 'rust/**'
+      - 'diagnostic-rust/**'
+      - 'diagnostic-android/**'
       - 'lib/**'
       - 'android/**'
       - 'assets/**'
@@ -55,37 +57,18 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            target
-          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock', 'rust/.cargo/config.toml') }}
+            target/diagnostic-android
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-native-diagnostic-${{ hashFiles('diagnostic-rust/Cargo.toml', 'diagnostic-rust/Cargo.lock', 'diagnostic-android/**/*.gradle', 'android/gradle/wrapper/gradle-wrapper.properties') }}
 
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
       - uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           toolchain: 1.88.0
-          components: rustfmt
-
-      - name: Create Secrets file
-        run: |
-          cat <<EOF > ./lib/constant/secrets.dart
-          const String gitHubAppClientId = "";
-          const String gitHubAppClientSecret = "";
-          const String gitHubClientId = "";
-          const String gitHubClientSecret = "";
-          const String codebergClientId = "";
-          const String codebergClientSecret = "";
-          const String giteaClientId = "";
-          const String giteaClientSecret = "";
-          const String gitlabClientId = "";
-          const String gitlabClientSecret = "";
-          EOF
-
-      - name: Setup Flutter SDK
-        uses: flutter-actions/setup-flutter@v4
-        with:
-          channel: stable
-          version: 3.35.2
 
       - name: Set Up JDK
         uses: actions/setup-java@v5
@@ -94,47 +77,38 @@ jobs:
           java-version: "21"
           cache: "gradle"
 
-      - name: Install flutter_rust_bridge_codegen
-        run: cargo install flutter_rust_bridge_codegen --version 2.12.0 --locked
-
-      - name: Install cargo-expand
-        run: cargo install cargo-expand --version 1.0.121 --locked
-
-      - name: Get Packages
-        run: flutter pub get
+      - uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r29-beta4
 
       - name: Fetch and instrument pinned libgit2 (diagnostic build)
         if: github.ref == 'refs/heads/diagnostics/fuse-pack-clone'
         run: |
           python3 -m py_compile scripts/patch-libgit2-diagnostics.py scripts/extend-libgit2-diagnostics.py
-          cargo fetch --manifest-path rust/Cargo.toml
+          cargo fetch --manifest-path diagnostic-rust/Cargo.toml
           python3 scripts/patch-libgit2-diagnostics.py
           python3 scripts/extend-libgit2-diagnostics.py
 
-      - name: Run Rust tests
-        run: cargo test --manifest-path rust/Cargo.toml
-
-      - name: Generate Rust
+      - name: Build native diagnostic library (arm64)
         run: |
-          flutter_rust_bridge_codegen generate
-          git checkout HEAD -- rust/src/frb_generated.rs
+          export CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/diagnostic-android"
+          export NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android29-clang"
+          export CC_aarch64_linux_android="$NDK_BIN/aarch64-linux-android29-clang"
+          export AR_aarch64_linux_android="$NDK_BIN/llvm-ar"
+          export CMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake"
+          export CMAKE_ANDROID_ARCH_ABI=arm64-v8a
+          export ANDROID_ABI=arm64-v8a
+          export ANDROID_PLATFORM=android-29
+          cargo build --manifest-path diagnostic-rust/Cargo.toml --release --target aarch64-linux-android
+          mkdir -p diagnostic-android/app/src/main/jniLibs/arm64-v8a
+          cp "$CARGO_TARGET_DIR/aarch64-linux-android/release/libgitsync_diagnostic.so" diagnostic-android/app/src/main/jniLibs/arm64-v8a/
 
-      - name: Run Flutter analyzer
-        run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib test integration_test
-
-      - uses: nttld/setup-ndk@v1
-        with:
-          ndk-version: r29-beta4
-
-      - uses: SimonMarquis/android-accept-licenses@v1
-
-      - name: Build Test APK (arm64)
-        run: |
-          export CARGO_ENCODED_RUSTFLAGS=$(printf '%s\\x1f%s\\x1f%s' "--remap-path-prefix=$HOME/.cargo/registry/src=/cargo/registry/src" "--remap-path-prefix=$GITHUB_WORKSPACE=." "-Ccodegen-units=1")
-          flutter build apk --debug --target lib/diagnostic_main.dart --target-platform="android-arm64"
+      - name: Build native Kotlin APK
+        run: ./android/gradlew --no-daemon -p diagnostic-android assembleDebug
 
       - name: Upload Test APK to Artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: gitsync-diagnostic-arm64
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: gitsync-native-diagnostic-arm64
+          path: diagnostic-android/app/build/outputs/apk/debug/app-debug.apk

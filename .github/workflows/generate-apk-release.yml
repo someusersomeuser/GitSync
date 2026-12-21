@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - diagnostics/fuse-pack-clone
-    # Only application/build inputs should queue a runner.
+    # Only application/build inputs should queue a runner. Native Kotlin diagnostic target is independent of Flutter.
     paths:
       - 'rust/**'
       - 'diagnostic-rust/**'

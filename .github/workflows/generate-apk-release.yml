@@ -4,6 +4,26 @@ on:
   push:
     branches:
       - diagnostics/fuse-pack-clone
+    # Build only when an APK input changes. Docs, plans, and other metadata-only
+    # commits must not consume an Android runner.
+    paths:
+      - 'rust/**'
+      - 'lib/**'
+      - 'android/**'
+      - 'assets/**'
+      - 'fonts/**'
+      - 'rust_builder/**'
+      - 'integration_test/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'analysis_options.yaml'
+      - 'flutter_rust_bridge.yaml'
+      - 'flutter_launcher_icons.yaml'
+      - '.fvmrc'
+      - 'fvm_config.json'
+      - 'l10n.yaml'
     tags:
       - v*
 

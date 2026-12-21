@@ -61,9 +61,9 @@ class MainActivity : Activity() {
         })
 
         urlField = EditText(this).apply {
-            hint = "HTTPS repository URL"
+            hint = "HTTP or HTTPS repository URL"
             setSingleLine(true)
-            setText("https://")
+            setText("http://")
         }
         content.addView(urlField, matchWidth())
         pathField = EditText(this).apply {
@@ -123,8 +123,12 @@ class MainActivity : Activity() {
     private fun runClone() {
         val url = urlField.text.toString().trim()
         val destination = pathField.text.toString().trim()
-        if (!url.startsWith("https://") || destination.isBlank()) {
-            status.text = "Enter an HTTPS URL and destination path."
+        val parsedUrl = runCatching { Uri.parse(url) }.getOrNull()
+        val hasSupportedUrl = parsedUrl != null &&
+            (parsedUrl.scheme == "http" || parsedUrl.scheme == "https") &&
+            !parsedUrl.host.isNullOrBlank()
+        if (!hasSupportedUrl || destination.isBlank()) {
+            status.text = "Enter a valid HTTP(S) repository URL and destination path."
             return
         }
         if (!Environment.isExternalStorageManager()) {

@@ -107,7 +107,7 @@ jobs:
           mkdir -p diagnostic-android/app/src/main/jniLibs/arm64-v8a
           NATIVE_LIB="$CARGO_TARGET_DIR/aarch64-linux-android/release/libgitsync_diagnostic.so"
           test -s "$NATIVE_LIB"
-          for probe in pread_verify pack_mmap_read zlib_inflate sideband_data "mmap emulation failed"; do
+          for probe in pread_verify pack_mmap_read zlib_inflate sideband_data "mmap emulation failed" "NO_MMAP pread-backed p_mmap active"; do
             if ! strings "$NATIVE_LIB" | grep -Fq "$probe"; then
               echo "::error::Compiled native library is missing required libgit2 probe: $probe"
               exit 1

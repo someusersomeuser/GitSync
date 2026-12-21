@@ -108,14 +108,19 @@ def instrument(crate: Path) -> None:
         smart.write_text(source, encoding="utf-8")
 
 
+    # Add POSIX readback headers for an independent verification path.
+    indexer_source = indexer.read_text(encoding="utf-8")
+    for header in ("#include <stdlib.h>", "#include <unistd.h>", "#include <string.h>"):
+        if header not in indexer_source:
+            first = indexer_source.find("#include")
+            line_end = indexer_source.find("\n", first)
+            if first < 0 or line_end < 0:
+                raise RuntimeError(f"{indexer}: cannot add {header}")
+            indexer_source = indexer_source[:line_end + 1] + header + "\n" + indexer_source[line_end + 1:]
+    indexer.write_text(indexer_source, encoding="utf-8")
+
     replace_lines(
         indexer,
-        '''        ssize_t nb;
-        HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
-                      remaining_size, offset));
-        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d\\n",
-            idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
-            (long long)nb, errno);''',
         '''        ssize_t nb;
         int saved_errno;
         char chunk_sha256[65];
@@ -123,9 +128,48 @@ def instrument(crate: Path) -> None:
         HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
                       remaining_size, offset));
         saved_errno = errno;
-        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\\n",
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\n",
             idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
             (long long)nb, saved_errno, chunk_sha256);''',
+        '''        ssize_t nb;
+        int saved_errno;
+        char chunk_sha256[65];
+        gitsync_sha256_hex(ptr, remaining_size, chunk_sha256);
+        HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,
+                      remaining_size, offset));
+        saved_errno = errno;
+        GITSYNC_LOG("[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d sha256=%s\n",
+            idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,
+            (long long)nb, saved_errno, chunk_sha256);
+        if (nb > 0) {
+            unsigned char *readback = malloc((size_t)nb);
+            size_t readback_len = 0;
+            if (!readback) {
+                GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify alloc_failed len=%lld\n", (long long)nb);
+            } else {
+                while (readback_len < (size_t)nb) {
+                    ssize_t nr = pread(idx->pack->mwf.fd, readback + readback_len,
+                        (size_t)nb - readback_len, (off_t)(offset + readback_len));
+                    if (nr < 0 && errno == EINTR)
+                        continue;
+                    if (nr <= 0)
+                        break;
+                    readback_len += (size_t)nr;
+                }
+                if (readback_len == (size_t)nb) {
+                    char readback_sha256[65];
+                    gitsync_sha256_hex(readback, readback_len, readback_sha256);
+                    GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify fd=%d offset=%llu len=%zu sha256=%s match=%d\n",
+                        idx->pack->mwf.fd, (unsigned long long)offset, readback_len,
+                        readback_sha256, strcmp(chunk_sha256, readback_sha256) == 0);
+                } else {
+                    GITSYNC_LOG("[GITSYNC_LIBGIT2] pread_verify fd=%d offset=%llu requested=%lld actual=%zu errno=%d\n",
+                        idx->pack->mwf.fd, (unsigned long long)offset, (long long)nb,
+                        readback_len, errno);
+                }
+                free(readback);
+            }
+        }''',
         "pwrite_sha256",
     )
 

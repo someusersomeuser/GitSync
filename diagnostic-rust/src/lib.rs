@@ -44,13 +44,28 @@ fn clone_repository(url: &str, destination: &str) -> Result<(), String> {
         true
     });
 
+    // Android shared storage may report an owner UID that differs from the app UID.
+    // This diagnostic app intentionally clones to user-selected paths, so temporarily
+    // disable libgit2's process-global ownership check only for the clone operation.
+    unsafe {
+        git2::opts::set_verify_owner_validation(false)
+            .map_err(|error| format!("could not disable repository owner validation: {error}"))?;
+    }
+
     let mut fetch = FetchOptions::new();
     fetch.remote_callbacks(callbacks);
     let mut builder = RepoBuilder::new();
     builder.fetch_options(fetch);
 
-    builder
-        .clone(url, Path::new(destination))
+    let clone_result = builder.clone(url, Path::new(destination));
+
+    // Restore the secure libgit2 default immediately after the operation.
+    let restore_result = unsafe { git2::opts::set_verify_owner_validation(true) };
+    if let Err(error) = restore_result {
+        android_log(&format!("warning: could not restore owner validation: {error}"));
+    }
+
+    clone_result
         .map(|_| {
             android_log("native_clone_result=success");
         })

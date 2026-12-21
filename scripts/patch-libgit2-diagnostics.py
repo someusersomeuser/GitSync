@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch the pinned libgit2-sys source in Cargo's cache for Android diagnostics.
+"""Patch pinned libgit2-sys for Android diagnostics and route native logs to logcat.
 
 This is deliberately fail-closed: it accepts only libgit2-sys 0.18.8+1.9.7
 and refuses to patch if the expected upstream source snippets have changed.

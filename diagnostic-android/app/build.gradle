@@ -3,6 +3,8 @@ plugins {
     id "org.jetbrains.kotlin.android"
 }
 
+def diagnosticKeystorePath = System.getenv("DIAGNOSTIC_KEYSTORE_PATH")
+
 android {
     namespace "com.viscouspot.gitsync.diagnostic"
     compileSdk 35
@@ -15,6 +17,25 @@ android {
         versionName "1.0"
         ndk {
             abiFilters "arm64-v8a"
+        }
+    }
+
+    signingConfigs {
+        if (diagnosticKeystorePath) {
+            diagnostic {
+                storeFile file(diagnosticKeystorePath)
+                storePassword System.getenv("DIAGNOSTIC_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("DIAGNOSTIC_KEY_ALIAS")
+                keyPassword System.getenv("DIAGNOSTIC_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (diagnosticKeystorePath) {
+                signingConfig signingConfigs.diagnostic
+            }
         }
     }
 

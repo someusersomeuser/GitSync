@@ -277,7 +277,7 @@ Current implementation:
 - After each clone it collects `GitSyncLibgit2` and `GitSyncDiag` logcat tags and saves a report automatically under `Downloads/GitSyncDiagnostics` through MediaStore.
 - The current harness is unauthenticated HTTPS only; use a public repository or mock server that does not require credentials.
 
-Build status at the time of this update: CI run #67 is queued. A successful CI APK build is not yet confirmed, and there has been no device-side verification of JNI loading, shared-storage permission, clone behavior, or automatic log export. Do not treat the implementation as complete until the APK is installed and the same mock clone is run against both shared and private destinations.
+Build status at the time of this update: CI run #67 failed in the instrumentation preparation step because Cargo resolved libgit2-sys 0.18.9+1.9.8 instead of the patcher's required 0.18.8+1.9.7. The native crate now pins libgit2-sys 0.18.8 explicitly; CI run #68 is in progress. A successful APK build is not yet confirmed, and there has been no device-side verification of JNI loading, shared-storage permission, clone behavior, or automatic log export. Do not treat the implementation as complete until the APK is installed and the same mock clone is run against both shared and private destinations.
 
 Expected build-time savings are not yet measured. The expensive native libgit2/Rust compile remains by design; the Flutter engine, plugin graph, FRB code generation, Dart package resolution, and production UI compilation are removed from this diagnostic APK path.
 

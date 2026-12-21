@@ -1,0 +1,144 @@
+# Android FUSE packfile failure: diagnostic plan
+
+## Objective
+
+Identify the first operation at which a valid Git upload-pack response becomes an invalid or unreadable pack during clone on Android shared storage. The target is a falsifiable root cause, not another confirmation that the failure correlates with `/storage/emulated/0`.
+
+A diagnosis is considered conclusive only when the failing run records enough evidence to distinguish:
+1. incorrect/truncated/corrupted side-band payload delivery;
+2. incorrect assembly or write of the temporary pack;
+3. read-after-write inconsistency on shared storage;
+4. zlib input/state failure despite identical bytes;
+5. an indexer/pack-parser defect or an invalid interaction between these stages.
+
+## Known facts and limits
+
+- The observed error is `error reading from the zlib stream; class=Zlib (5)`, sometimes accompanied by `packfile trailer mismatch`.
+- The same workload has been reported to succeed in app-private storage and fail in `/storage/emulated/0` on affected Android devices.
+- A reported reproducer splits a compressed object across side-band-64k frames. This is a strong lead, not proof that the Android failure has the same immediate cause.
+- In the latest GitSync diagnostic run, a complete 69,707-byte pack was read successfully through libgit2 ODB from both private and shared storage. The live clone failed while indexing at 61/71 objects; the visible temporary file was 65,514 bytes.
+- The previous snapshot attempt did not preserve the failing file: temporary-file discovery missed the `pack_git2_*` name and the failure path omitted `.git`.
+- The existing git2 progress callback does not expose raw pkt-line frames. Do not infer frame boundaries from progress byte counters.
+- The FNV-1a fingerprint is diagnostic only; use SHA-256 for preserved artifacts.
+- Do not claim that mmap was disabled unless the exact libgit2 build and code path prove it. Do not use nonexistent options or `set_mwindow_size(0)`.
+
+## Evidence-handling rules
+
+- Every run gets a unique run ID. Log device model, Android/API version, app build/commit, libgit2 version/build flags, destination filesystem/path class, protocol, and test fixture ID. Redact credentials, URLs with tokens, and repository contents.
+- Record monotonic timestamps and byte offsets. Distinguish received bytes, bytes passed to the indexer, bytes written, bytes read back, and indexed objects; these are not interchangeable counters.
+- Preserve the exact failing temporary pack and associated index/sideband capture before libgit2 cleanup. Write to a private diagnostic directory first, then copy to shared storage; record both copy results and SHA-256.
+- Never overwrite a prior capture. Include file size, SHA-256, PACK header/version/object count, trailer bytes, and whether the file is complete.
+- Each experiment must state a hypothesis, controlled variables, expected observations for each outcome, and a stop/continue decision.
+
+## Phase 0 — make the evidence path reliable
+
+1. Derive the pack directory from the actual repository git directory (the path ending in `.git`), not by rebuilding it from the user-selected worktree path.
+2. Enumerate and recognize libgit2 temporary pack names including `pack_git2_*`, as well as finalized `.pack` files. Log every candidate path, size, and modification time.
+3. Capture the temporary pack at the earliest safe point before cleanup. If the callback cannot safely copy it, add a libgit2-side diagnostic hook at the point where the temporary pack is closed/removed or where the indexer reports failure.
+4. Save the captured file and metadata into app-private storage, fsync/close it, compute SHA-256, then copy it to shared storage and verify SHA-256 again.
+5. Add a self-test for path derivation and temporary-name discovery. It must exercise the exact `.git/objects/pack/pack_git2_*` layout.
+6. Run a clone on the affected device and verify that a failing run produces a non-empty, stable capture before attempting any deeper interpretation.
+
+**Gate:** do not proceed until a failure capture is reliably preserved, or a libgit2 cleanup hook is implemented and verified. A missing capture is a diagnostic failure, not a result about FUSE.
+
+## Phase 1 — capture the actual side-band stream
+
+The Rust/git2 progress callbacks are insufficient. Instrument the transport/side-band demultiplexer in the exact libgit2 version used by the APK.
+
+For each pkt-line, record:
+- frame length and channel (data/progress/fatal);
+- stream sequence number and monotonic timestamp;
+- payload length and cumulative pack-payload offset;
+- whether the frame is flush/delimiter/response-end;
+- SHA-256 of payload bytes, or a rolling hash plus a securely preserved raw fixture when payload disclosure is acceptable;
+- return/error status from frame parsing.
+
+Do not log credentials or unrelated protocol messages. Prefer a local deterministic fixture for payload capture.
+
+**Gate:** establish the exact concatenated pack payload length and hash, and whether the frame containing the failing compressed object is complete and correctly delivered to the pack writer.
+
+## Phase 2 — trace pack writes and readback
+
+Instrument the libgit2 pack/indexer path at the points where received pack bytes are appended and where the indexer reads them. For each operation record:
+- logical pack offset and requested length;
+- actual bytes accepted/returned;
+- file descriptor identity and path (redacted to path class where needed);
+- syscall result, errno, short write/read, seek offset, and file size before/after;
+- SHA-256 of bounded chunks at the writer input and at readback;
+- whether reads overlap a region that is still being written.
+
+On failure, preserve the file before cleanup. Compare:
+1. concatenated side-band payload;
+2. bytes accepted by pack writer;
+3. bytes read back by indexer;
+4. preserved on-disk bytes.
+
+Use chunked hashes and first-differing-offset reporting. A whole-file hash alone cannot localize the first divergence.
+
+**Gate:** identify the first boundary where bytes or lengths diverge. If all bytes match, move to decompression/parser tracing.
+
+## Phase 3 — trace zlib and indexer state
+
+At the exact inflate call used by libgit2, record (without logging object contents):
+- compressed input offset and length;
+- bytes actually consumed;
+- zlib return code and message;
+- output bytes produced;
+- stream end / need-input / data-error state;
+- object header/type/declared size and object ordinal where available;
+- indexer error code and the caller that propagates it.
+
+Re-run the preserved failing pack as an immutable input in app-private storage and shared storage, using the same instrumented libgit2 build. Also run the same pack through an independent Git implementation/tool where available.
+
+**Gate:** determine whether zlib receives different bytes, receives identical but incomplete bytes, reports a data error on identical complete bytes, or succeeds while a higher-level indexer fails.
+
+## Phase 4 — deterministic Android replay and controlled matrix
+
+Use the anonymized `raw_response.bin`/mock server fixture already associated with libgit2 issue #7122, after verifying its provenance and checksum. Replay the exact response on the affected Android device; do not rely only on a live remote repository whose response may change.
+
+Run the same fixture in:
+- app-private storage;
+- shared storage `/storage/emulated/0`;
+- shared storage with a completed pack copied in after transfer (separates streaming writes from later reads);
+- repeated runs with the same build and fixture.
+
+Keep protocol, fixture bytes, libgit2 build, app build, and repository contents constant. Record the Android build fingerprint and filesystem/storage configuration.
+
+Interpretation:
+- Fails in both locations with identical input: investigate side-band/parser/zlib/indexer independently of FUSE.
+- Fails only while streaming into shared storage, but succeeds after copying the completed pack: investigate concurrent read/write visibility, write ordering, or file-size/seek semantics.
+- Fails when reading the completed copied pack only on shared storage: investigate filesystem read/seek behavior.
+- Side-band bytes differ from writer input: investigate transport demultiplexing/buffering.
+- Writer input matches disk but indexer readback differs: investigate file I/O/cache/seek path.
+- All bytes match and zlib fails identically: investigate zlib call parameters/state and libgit2 parser logic.
+
+## Phase 5 — isolate and prove the cause
+
+For the first divergent operation:
+1. Create a minimal reproducer that contains only the relevant fixture and operation.
+2. Change one variable at a time (storage location, streaming vs completed file, protocol framing, libgit2 build/version).
+3. Repeat enough times to distinguish deterministic failure from a race.
+4. Verify a proposed fix against the original failing fixture and the affected Android device.
+5. Verify the fix does not regress private storage or normal repositories.
+
+A root-cause report must include:
+- the first failing operation and source location in libgit2 / Android I/O path;
+- exact input/output lengths and hashes immediately before and after it;
+- reproducible steps and fixture checksum;
+- why the failure is specific to the affected Android/storage conditions;
+- a fix or a narrowly scoped upstream issue with evidence.
+
+## Implementation order
+
+1. Fix and test temporary pack discovery, correct git-dir path derivation, and preserve the failing pack before cleanup.
+2. Build an instrumented libgit2 diagnostic variant that captures pkt-line boundaries and pack writer/indexer I/O. App-level progress callbacks alone cannot supply this evidence.
+3. Add zlib/indexer boundary diagnostics.
+4. Add deterministic fixture replay on Android and run the private/shared matrix.
+5. Localize the first divergence, construct a minimal reproducer, then test a fix.
+
+## Current status
+
+- Phase 0: **not complete**. The latest Android log exposed a snapshot discovery/path bug; no failing pack was preserved.
+- Phases 1–5: **not started**.
+- Existing complete-pack ODB read probe passed on private and shared storage, but it does not test the streaming write/read race.
+- No root cause or fix has been established.

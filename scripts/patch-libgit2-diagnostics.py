@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""Patch the pinned libgit2-sys source in Cargo's cache for Android diagnostics.
+
+This is deliberately fail-closed: it accepts only libgit2-sys 0.18.8+1.9.7
+and refuses to patch if the expected upstream source snippets have changed.
+The patch is applied after `cargo fetch` and before any Rust compilation.
+"""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import sys
+
+CRATE_DIRNAME = "libgit2-sys-0.18.8+1.9.7"
+MARKER = "[GITSYNC_LIBGIT2]"
+
+
+def patch_once(path: Path, old: str, new: str, marker: str) -> None:
+    source = path.read_text(encoding="utf-8")
+    if marker in source:
+        return
+    count = source.count(old)
+    if count != 1:
+        raise RuntimeError(
+            f"{path}: expected exactly one patch anchor, found {count}; "
+            "pinned upstream source changed"
+        )
+    source = source.replace(old, new, 1)
+    path.write_text(source, encoding="utf-8")
+
+
+def add_include(path: Path, header: str) -> None:
+    source = path.read_text(encoding="utf-8")
+    if header in source:
+        return
+    first_include = source.find("#include")
+    if first_include < 0:
+        raise RuntimeError(f"{path}: no include directive found")
+    end = source.find("\n", first_include)
+    if end < 0:
+        raise RuntimeError(f"{path}: malformed first include")
+    source = source[: end + 1] + header + "\n" + source[end + 1 :]
+    path.write_text(source, encoding="utf-8")
+
+
+def instrument(crate: Path) -> None:
+    root = crate / "libgit2" / "src"
+    smart = root / "libgit2" / "transports" / "smart_protocol.c"
+    indexer = root / "libgit2" / "indexer.c"
+    pack = root / "libgit2" / "pack.c"
+
+    for path in (smart, indexer, pack):
+        if not path.is_file():
+            raise RuntimeError(f"missing expected libgit2 source file: {path}")
+
+    # Log each DATA side-band payload at the exact transport -> writepack boundary.
+    add_include(smart, "#include <stdio.h>")
+    patch_once(
+        smart,
+        "    struct network_packetsize_payload npp = {0};\n",
+        "    struct network_packetsize_payload npp = {0};\n"
+        "    unsigned long long gitsync_frame_seq = 0;\n"
+        "    unsigned long long gitsync_pack_offset = 0;\n",
+        "gitsync_frame_seq",
+    )
+    patch_once(
+        smart,
+        "            } else if (pkt->type == GIT_PKT_DATA) {\n"
+        "                git_pkt_data *p = (git_pkt_data *) pkt;\n"
+        "\n"
+        "                if (p->len)\n"
+        "                    error = writepack->append(writepack, p->data, p->len, stats);\n"
+        "            } else if (pkt->type == GIT_PKT_FLUSH) {",
+        "            } else if (pkt->type == GIT_PKT_DATA) {\n"
+        "                git_pkt_data *p = (git_pkt_data *) pkt;\n"
+        "\n"
+        "                if (p->len) {\n"
+        "                    ++gitsync_frame_seq;\n"
+        "                    fprintf(stderr, \"[GITSYNC_LIBGIT2] sideband_data seq=%llu pack_offset=%llu payload_len=%zu\\n\",\n"
+        "                        gitsync_frame_seq, gitsync_pack_offset, p->len);\n"
+        "                    error = writepack->append(writepack, p->data, p->len, stats);\n"
+        "                    fprintf(stderr, \"[GITSYNC_LIBGIT2] sideband_append seq=%llu result=%d\\n\",\n"
+        "                        gitsync_frame_seq, error);\n"
+        "                    if (error >= 0)\n"
+        "                        gitsync_pack_offset += p->len;\n"
+        "                }\n"
+        "            } else if (pkt->type == GIT_PKT_FLUSH) {",
+        "sideband_append",
+    )
+
+    # Log actual pwrite syscall results and the logical indexer append boundary.
+    add_include(indexer, "#include <errno.h>")
+    add_include(indexer, "#include <stdio.h>")
+    patch_once(
+        indexer,
+        "        HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,\n"
+        "                      remaining_size, offset));\n"
+        "        if (nb <= 0)\n",
+        "        HANDLE_EINTR(nb, p_pwrite(idx->pack->mwf.fd, (void *)ptr,\n"
+        "                      remaining_size, offset));\n"
+        "        fprintf(stderr, \"[GITSYNC_LIBGIT2] pwrite fd=%d offset=%llu requested=%zu result=%lld errno=%d\\n\",\n"
+        "            idx->pack->mwf.fd, (unsigned long long)offset, remaining_size,\n"
+        "            (long long)nb, errno);\n"
+        "        if (nb <= 0)\n",
+        "GITSYNC_LIBGIT2] pwrite",
+    )
+    patch_once(
+        indexer,
+        "    if ((error = append_to_pack(idx, data, size)) < 0)\n"
+        "        return error;\n",
+        "    fprintf(stderr, \"[GITSYNC_LIBGIT2] indexer_append before_offset=%llu len=%zu\\n\",\n"
+        "        (unsigned long long)idx->pack->mwf.size, size);\n"
+        "    if ((error = append_to_pack(idx, data, size)) < 0) {\n"
+        "        fprintf(stderr, \"[GITSYNC_LIBGIT2] indexer_append failed result=%d\\n\", error);\n"
+        "        return error;\n"
+        "    }\n"
+        "    fprintf(stderr, \"[GITSYNC_LIBGIT2] indexer_append write_complete offset=%llu len=%zu\\n\",\n"
+        "        (unsigned long long)idx->pack->mwf.size, size);\n",
+        "GITSYNC_LIBGIT2] indexer_append",
+    )
+
+    # Preserve the underlying zlib diagnostic before pack.c replaces it with a generic error.
+    add_include(pack, "#include <stdio.h>")
+    patch_once(
+        pack,
+        "    if ((error = git_zstream_set_input(&obj->zstream, in, window_len)) < 0 ||\n"
+        "        (error = git_zstream_get_output_chunk(buffer, &len, &obj->zstream)) < 0) {\n"
+        "        git_mwindow_close(&obj->mw);\n"
+        "        git_error_set(GIT_ERROR_ZLIB, \"error reading from the zlib stream\");",
+        "    if ((error = git_zstream_set_input(&obj->zstream, in, window_len)) < 0 ||\n"
+        "        (error = git_zstream_get_output_chunk(buffer, &len, &obj->zstream)) < 0) {\n"
+        "        fprintf(stderr, \"[GITSYNC_LIBGIT2] inflate_failure pack_offset=%llu window_len=%u error=%d zerr=%d zmsg=%s in_len=%zu avail_in=%u avail_out=%u total_in=%lu total_out=%lu\\n\",\n"
+        "            (unsigned long long)obj->curpos, window_len, error, obj->zstream.zerr,\n"
+        "            obj->zstream.z.msg ? obj->zstream.z.msg : \"(null)\", obj->zstream.in_len,\n"
+        "            obj->zstream.z.avail_in, obj->zstream.z.avail_out,\n"
+        "            (unsigned long)obj->zstream.z.total_in, (unsigned long)obj->zstream.z.total_out);\n"
+        "        git_mwindow_close(&obj->mw);\n"
+        "        git_error_set(GIT_ERROR_ZLIB, \"error reading from the zlib stream\");",
+        "inflate_failure",
+    )
+
+
+def main() -> int:
+    cargo_home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
+    registry_src = cargo_home / "registry" / "src"
+    matches = sorted(registry_src.glob(f"*/{CRATE_DIRNAME}"))
+    if not matches:
+        print(
+            f"error: {CRATE_DIRNAME} not found under {registry_src}; run cargo fetch first",
+            file=sys.stderr,
+        )
+        return 2
+
+    for crate in matches:
+        instrument(crate)
+        print(f"instrumented {crate}")
+
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(1)

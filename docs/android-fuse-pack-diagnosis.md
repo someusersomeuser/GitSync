@@ -138,7 +138,11 @@ A root-cause report must include:
 
 ## Current status
 
-- Phase 0: **not complete**. The latest Android log exposed a snapshot discovery/path bug; no failing pack was preserved.
-- Phases 1–5: **not started**.
+- Phase 0: **implementation in progress; not yet validated on Android**.
+  - Fixed temporary-pack discovery to include extensionless `pack_git2_*` files and both worktree/bare git-dir pack layouts.
+  - Added a Rust regression test for capturing an extensionless `pack_git2_*` file under `.git/objects/pack`.
+  - Made each clone use a unique snapshot directory and retained the most recent successful pre-cleanup snapshot path so the failure handler can replay it after libgit2 removes its temporary file.
+  - Still required: verify the Rust test/build in CI, run on the affected Android device, and confirm the failing snapshot is present and replayed. SHA-256 verification of the preserved snapshot is also still required.
+- Phase 1–5: **not started**.
 - Existing complete-pack ODB read probe passed on private and shared storage, but it does not test the streaming write/read race.
 - No root cause or fix has been established.

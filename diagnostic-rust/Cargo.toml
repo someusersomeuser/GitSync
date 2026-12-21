@@ -6,6 +6,7 @@ edition = "2021"
 [lib]
 crate-type = ["cdylib"]
 
+# Match the vendored libgit2, OpenSSL, HTTPS, SSH and static zlib build used by GitSync.
 [dependencies]
 git2 = { version = "=0.21.0", default-features = false, features = ["vendored-libgit2", "vendored-openssl", "https", "ssh"] }
 jni = "=0.21.1"

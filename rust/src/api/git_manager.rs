@@ -1077,7 +1077,7 @@ mod pack_snapshot_tests {
         let snapshot_dir = root.join("snapshots");
         fs::create_dir_all(&pack_dir).expect("create git pack directory");
         let source = pack_dir.join("pack_git2_fixture");
-        let expected = b"PACK\0\0\0\2fixture bytes";
+        let expected = b"PACK\0\0\0\x02fixture bytes";
         fs::write(&source, expected).expect("write extensionless temporary pack");
 
         let report = snapshot_live_pack(&repository, &snapshot_dir, 61);

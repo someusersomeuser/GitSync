@@ -82,7 +82,7 @@ def instrument(crate: Path) -> None:
     replace_lines(
         smart,
         '''                    ++gitsync_frame_seq;
-                    GITSYNC_LOG( "[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\n",
+                    GITSYNC_LOG("[GITSYNC_LIBGIT2] sideband_data clone_id=%llu seq=%llu pack_offset=%llu payload_len=%zu\\n",
                         gitsync_clone_id, gitsync_frame_seq, gitsync_pack_offset, p->len);''',
         '''                    char payload_sha256[65];
                     ++gitsync_frame_seq;

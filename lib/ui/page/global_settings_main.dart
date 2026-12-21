@@ -689,49 +689,76 @@ class _GlobalSettingsMain extends ConsumerState<GlobalSettingsMain> with Widgets
                         final dir = await getTemporaryDirectory();
                         final logsDir = Directory('${dir.path}/logs');
                         final files = !logsDir.existsSync()
-                            ? []
+                            ? <File>[]
                             : logsDir.listSync().whereType<File>().where((f) => f.path.endsWith('.log')).toList();
 
-                        if (files.isEmpty || !logsDir.existsSync()) {
+                        if (files.isEmpty) {
                           Fluttertoast.showToast(msg: t.noLogFilesFound, toastLength: Toast.LENGTH_SHORT, gravity: null);
                           return;
                         }
 
                         final zipFile = File('${dir.path}/logs.zip');
-
-                        var encoder = ZipFileEncoder();
-                        encoder.create('${dir.path}/logs.zip');
-
-                        for (var file in files) {
+                        final encoder = ZipFileEncoder();
+                        encoder.create(zipFile.path);
+                        for (final file in files) {
                           await encoder.addFile(file);
                         }
                         await encoder.close();
 
-                        final Email email = Email(
-                          body:
-                              """
+                        if (!context.mounted) return;
+                        final choice = await showDialog<String>(
+                          context: context,
+                          builder: (dialogContext) => AlertDialog(
+                            title: Text(t.shareLogs),
+                            content: const Text('Choose how to export the log archive.'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialogContext, 'email'),
+                                child: const Text('Email'),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.pop(dialogContext, 'files'),
+                                child: const Text('Save to files'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (choice == null || !context.mounted) return;
+
+                        try {
+                          if (choice == 'files') {
+                            await FilePicker.platform.saveFile(
+                              dialogTitle: 'Save diagnostic logs',
+                              fileName: 'logs.zip',
+                              type: FileType.custom,
+                              allowedExtensions: ['zip'],
+                              bytes: await zipFile.readAsBytes(),
+                            );
+                            return;
+                          }
+
+                          final email = Email(
+                            body: """
 
                     ${await Logger.generateDeviceInfo()}
 
                     """,
-                          subject: sprintf(t.logsEmailSubjectTemplate, [Platform.isIOS ? t.ios : t.android]),
-                          recipients: [t.logsEmailRecipient],
-                          attachmentPaths: [zipFile.path],
-                          isHTML: false,
-                        );
-
-                        try {
+                            subject: sprintf(t.logsEmailSubjectTemplate, [Platform.isIOS ? t.ios : t.android]),
+                            recipients: [t.logsEmailRecipient],
+                            attachmentPaths: [zipFile.path],
+                            isHTML: false,
+                          );
                           await FlutterEmailSender.send(email);
-                        } catch (e, stackStrace) {
-                          if (e.toString().contains("No email clients found!")) {
+                        } catch (e, stackTrace) {
+                          if (e.toString().contains('No email clients found!')) {
                             Fluttertoast.showToast(
-                              msg: "No compatible email app found!\n(Gmail incompatible)",
+                              msg: 'No compatible email app found!\n(Gmail incompatible)',
                               toastLength: Toast.LENGTH_LONG,
                               gravity: null,
                             );
                             return;
                           }
-                          Logger.logError(LogType.Global, e, stackStrace);
+                          Logger.logError(LogType.Global, e, stackTrace);
                         }
                       },
                     ),

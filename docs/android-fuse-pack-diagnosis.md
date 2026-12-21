@@ -281,3 +281,12 @@ Build status at the time of this update: CI run #67 failed in the instrumentatio
 
 Expected build-time savings are not yet measured. The expensive native libgit2/Rust compile remains by design; the Flutter engine, plugin graph, FRB code generation, Dart package resolution, and production UI compilation are removed from this diagnostic APK path.
 
+### Kotlin APK build failure #68
+
+CI run #68 reached the native Rust build. The pinned libgit2 patch step passed. The failure was in vendored OpenSSL cross-compilation, not Kotlin or libgit2 diagnostics:
+`/bin/sh: aarch64-linux-android-ranlib: not found` while running OpenSSL `make install_dev`.
+
+The NDK provides `llvm-ranlib`, not a target-prefixed `aarch64-linux-android-ranlib` executable. The workflow now exports:
+`RANLIB_aarch64_linux_android="$NDK_BIN/llvm-ranlib"`
+alongside the existing Android linker, C compiler and archiver settings. The next CI run must confirm that OpenSSL completes and then proceed to JNI linking and Gradle packaging. APK/device verification remains pending.
+

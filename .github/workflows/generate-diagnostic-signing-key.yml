@@ -1,0 +1,63 @@
+name: Generate diagnostic APK signing key
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-key:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate persistent Android signing key
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p signing-material
+          STORE_PASSWORD="$(openssl rand -hex 24)"
+          KEY_ALIAS="gitsync-diagnostic"
+          KEYSTORE="signing-material/gitsync-diagnostic.keystore"
+
+          keytool -genkeypair -v \
+            -keystore "$KEYSTORE" \
+            -storetype JKS \
+            -storepass "$STORE_PASSWORD" \
+            -keypass "$STORE_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=GitSync Diagnostic, OU=Android, O=GitSync, L=Unknown, ST=Unknown, C=EE"
+
+          {
+            echo "DIAGNOSTIC_KEYSTORE_BASE64=$(base64 -w 0 "$KEYSTORE")"
+            echo "DIAGNOSTIC_KEYSTORE_PASSWORD=$STORE_PASSWORD"
+            echo "DIAGNOSTIC_KEY_ALIAS=$KEY_ALIAS"
+            echo "DIAGNOSTIC_KEY_PASSWORD=$STORE_PASSWORD"
+          } > signing-material/github-secrets.txt
+
+          cat > signing-material/README.txt <<'EOF'
+          GitSync Diagnostic APK signing material
+
+          Add the four values from github-secrets.txt as Repository secrets:
+          Settings -> Secrets and variables -> Actions.
+
+          Secret names:
+          DIAGNOSTIC_KEYSTORE_BASE64
+          DIAGNOSTIC_KEYSTORE_PASSWORD
+          DIAGNOSTIC_KEY_ALIAS
+          DIAGNOSTIC_KEY_PASSWORD
+
+          Keep this artifact private. Anyone with these files can sign APKs
+          that Android will accept as updates to apps signed with this key.
+          Do not commit these files to the repository.
+          EOF
+
+      - name: Upload signing material (private artifact)
+        uses: actions/upload-artifact@v7
+        with:
+          name: gitsync-diagnostic-signing-material
+          path: signing-material/
+          retention-days: 1
+          if-no-files-found: error

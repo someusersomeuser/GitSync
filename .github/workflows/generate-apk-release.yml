@@ -14,6 +14,7 @@ on:
       - 'rust_builder/**'
       - 'integration_test/**'
       - 'scripts/**'
+      - '.github/workflows/generate-apk-release.yml'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - 'Cargo.toml'
@@ -107,6 +108,7 @@ jobs:
         run: |
           cargo fetch --manifest-path rust/Cargo.toml
           python3 scripts/patch-libgit2-diagnostics.py
+          python3 scripts/extend-libgit2-diagnostics.py
 
       - name: Run Rust tests
         run: cargo test --manifest-path rust/Cargo.toml

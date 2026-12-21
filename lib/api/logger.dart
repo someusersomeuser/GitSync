@@ -407,6 +407,34 @@ $logs
       logFile = File(fileWithMax.path);
     }
     final logsString = (await logFile.exists()) ? (await logFile.readAsLines()).join("\n") : "";
+
+    // Native libgit2 diagnostics use Android logcat, not mixin_logger's file.
+    // Include only the dedicated libgit2 tag so exported logs stay focused.
+    if (Platform.isAndroid) {
+      try {
+        final result = await Process.run(
+          '/system/bin/logcat',
+          ['-d', '-v', 'threadtime', '-s', 'GitSyncLibgit2:E'],
+          runInShell: false,
+        );
+        if (result.exitCode == 0) {
+          final nativeLogs = result.stdout.toString().trim();
+          return censorRemotesIn(
+            '$logsString\n\n--- Android logcat: GitSyncLibgit2 ---\n'
+            '${nativeLogs.isEmpty ? "(no GitSyncLibgit2 records in logcat buffer)" : nativeLogs}',
+          );
+        }
+        return censorRemotesIn(
+          '$logsString\n\n--- Android logcat unavailable: exit ${result.exitCode} ---\n'
+          '${result.stderr}',
+        );
+      } catch (error) {
+        return censorRemotesIn(
+          '$logsString\n\n--- Android logcat unavailable: $error ---',
+        );
+      }
+    }
+
     return censorRemotesIn(logsString);
   }
 }

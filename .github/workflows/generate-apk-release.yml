@@ -104,6 +104,7 @@ jobs:
         run: flutter pub get
 
       - name: Fetch and instrument pinned libgit2 (diagnostic build)
+        if: github.ref == 'refs/heads/diagnostics/fuse-pack-clone'
         run: |
           cargo fetch --manifest-path rust/Cargo.toml
           python3 scripts/patch-libgit2-diagnostics.py

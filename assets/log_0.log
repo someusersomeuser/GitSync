@@ -1,0 +1,687 @@
+
+2026-12-21 15:17:35.387 [E] Global: null
+Error: A RenderFlex overflowed by 54 pixels on the right.
+2026-12-21 15:17:43.312 [E] Global: null
+Error: A RenderFlex overflowed by 8.9 pixels on the right.
+2026-12-21 15:18:04.354 [W] Clone: .git folder found
+2026-12-21 15:18:04.365 [W] Clone: clone_start id=1797855484365601 repoPath=/storage/emulated/0/Obsidian/Default
+2026-12-21 15:18:04.534 [W] Clone: Cloning Repo
+2026-12-21 15:18:05.611 [W] Clone: libgit2 packfile mmap: default configuration (no runtime disable API)
+2026-12-21 15:18:05.613 [W] Clone: pack_read_probe_private=OK objects=71 bytes=10271208 pack_io=OK size=69707 fnv1a64=b7251cbaedf28a4f seek_checks=0+64,34853+64,69643+64
+pack_read_probe_shared=OK objects=71 bytes=10271208 pack_io=OK size=69707 fnv1a64=b7251cbaedf28a4f seek_checks=0+64,34853+64,69643+64
+
+2026-12-21 15:18:05.875 [W] Clone: Private pack probe SUCCESS: destination=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-pack-probe-1e4407c7-e978-4861-a31b-60b3e893d474 (app-private HOME)
+reference_pack_saved=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-pack-reference-6aa594a3-e7a5-41ac-85ee-341e367b7ddc.pack
+Clone diagnostics: destination=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-pack-probe-1e4407c7-e978-4861-a31b-60b3e893d474 git_dir=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-pack-probe-1e4407c7-e978-4861-a31b-60b3e893d474/.git pack_dir=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-pack-probe-1e4407c7-e978-4861-a31b-60b3e893d474/.git/objects/pack
+file=pack-0197d08dccb2e596f31b028c58817af2c4a421c8.idx size=3060 bytes
+file=pack-0197d08dccb2e596f31b028c58817af2c4a421c8.pack size=69707 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=0197d08dccb2e596f31b028c58817af2c4a421c8
+
+2026-12-21 15:18:05.916 [W] Clone: Pack progress snapshot: indexed=0 received=0 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=0 indexed_objects=0 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-0-68865f93-f49c-4a37-aaea-1dccd31555b7.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+pack_reference_prefix_match=65514 shared_size=65514 reference_size=69707
+
+2026-12-21 15:18:05.917 [W] Clone: Pack progress snapshot: indexed=1 received=1 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=1 indexed_objects=1 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-1-35eb6dac-5836-444a-a92e-b780c87d0c13.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.918 [W] Clone: Pack progress snapshot: indexed=2 received=2 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=2 indexed_objects=2 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-2-0e3d6fe8-0c03-42a9-b831-159485a35439.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.919 [W] Clone: Pack progress snapshot: indexed=3 received=3 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=3 indexed_objects=3 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-4-e7b35022-92fa-4570-9721-45d5d906058b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.920 [W] Clone: Pack progress snapshot: indexed=4 received=4 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=4 indexed_objects=4 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-5-c9b06309-a882-486d-afdf-f6441dbe230a.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.923 [W] Clone: Pack progress snapshot: indexed=5 received=5 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=5 indexed_objects=5 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-7-52c7db49-c8e1-4d2c-b842-5380d17c52c6.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.927 [W] Clone: Pack progress snapshot: indexed=6 received=6 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=6 indexed_objects=6 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-8-896b64c1-5bc1-4def-b926-d5247ded565b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.930 [W] Clone: Pack progress snapshot: indexed=7 received=7 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=7 indexed_objects=7 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-9-218a9c6d-573e-4217-bfbc-f4fdced2ea29.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.941 [W] Clone: Pack progress snapshot: indexed=8 received=8 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=8 indexed_objects=8 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-11-26e4e9b0-f097-4134-b0e8-825885abdd16.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.942 [W] Clone: Pack progress snapshot: indexed=9 received=9 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=9 indexed_objects=9 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-12-0ffd4291-df24-4605-be4a-eb6a1bce3ae1.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.943 [W] Clone: Pack progress snapshot: indexed=10 received=10 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=10 indexed_objects=10 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-14-91f332ff-3344-4d75-9369-c2ee5f5a7927.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.945 [W] Clone: Pack progress snapshot: indexed=11 received=11 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=11 indexed_objects=11 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-15-dfa31f4d-12d0-4f44-944d-20e518403406.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.949 [W] Clone: Pack progress snapshot: indexed=12 received=12 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=12 indexed_objects=12 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-16-71db8a44-1adb-429c-b148-d2f8be333c86.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.978 [W] Clone: Pack progress snapshot: indexed=13 received=13 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=13 indexed_objects=13 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-18-29ae62e0-050e-4250-b333-5b5f6f7ff678.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.986 [W] Clone: Pack progress snapshot: indexed=14 received=14 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=14 indexed_objects=14 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-19-a1b9188e-56c6-4737-a066-a726001ab97b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.987 [W] Clone: Pack progress snapshot: indexed=15 received=15 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=15 indexed_objects=15 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-21-fa51caae-376b-4d7f-aff7-4f511cf960d2.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.989 [W] Clone: Pack progress snapshot: indexed=16 received=16 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=16 indexed_objects=16 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-22-7251c1a2-3efd-49f0-8276-b6ce919d60ab.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:05.993 [W] Clone: Pack progress snapshot: indexed=17 received=17 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=17 indexed_objects=17 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-23-84743b5c-23de-4278-8ebd-10dc3095889a.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.119 [W] Clone: Pack progress snapshot: indexed=18 received=18 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=18 indexed_objects=18 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-25-9c4b4059-3d88-451b-9a1b-6c85eecd29eb.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.125 [W] Clone: Pack progress snapshot: indexed=19 received=19 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=19 indexed_objects=19 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-26-b0ab4f5a-b873-460a-a48c-7d70be70e55b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.129 [W] Clone: Pack progress snapshot: indexed=20 received=20 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=20 indexed_objects=20 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-28-f7fe56d0-0c73-4bde-a689-ffaca1dbdd24.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.138 [W] Clone: Pack progress snapshot: indexed=21 received=21 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=21 indexed_objects=21 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-29-d384ae40-ea7a-4771-80f0-105fef75afb0.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.147 [W] Clone: Pack progress snapshot: indexed=22 received=22 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=22 indexed_objects=22 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-30-21dff593-1445-4e1d-921d-11c78f3c0530.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.153 [W] Clone: Pack progress snapshot: indexed=23 received=23 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=23 indexed_objects=23 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-32-ffd92b98-8599-41bd-b670-94e903a93475.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.154 [W] Clone: Pack progress snapshot: indexed=24 received=24 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=24 indexed_objects=24 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-33-9d525e79-c559-411b-a391-140fbaa8910b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.156 [W] Clone: Pack progress snapshot: indexed=25 received=25 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=25 indexed_objects=25 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-35-874ebd73-4b05-4277-9117-8f8a6fcd6818.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.181 [W] Clone: Pack progress snapshot: indexed=26 received=26 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=26 indexed_objects=26 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-36-0968608b-25ec-436c-a158-3250b1c618c5.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.186 [W] Clone: Pack progress snapshot: indexed=27 received=27 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=27 indexed_objects=27 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-38-3caef970-9599-4462-a0db-a6ac2489940c.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.190 [W] Clone: Pack progress snapshot: indexed=28 received=28 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=28 indexed_objects=28 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-39-7be7642e-b935-4dbf-b4f0-9b2049a2d117.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.193 [W] Clone: Pack progress snapshot: indexed=29 received=29 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=29 indexed_objects=29 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-40-b2edc685-d2bc-43cd-b839-613437f53a4b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.197 [W] Clone: Pack progress snapshot: indexed=30 received=30 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=30 indexed_objects=30 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-42-06a55f18-b617-40b9-a29b-80b16a025393.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.205 [W] Clone: Pack progress snapshot: indexed=31 received=31 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=31 indexed_objects=31 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-43-ff1ee8ff-1375-4c75-a5e5-b648e60428a2.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.206 [W] Clone: Pack progress snapshot: indexed=32 received=32 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=32 indexed_objects=32 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-45-1022651d-ae57-4d4c-8df7-5c763a4b4e89.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.208 [W] Clone: Pack progress snapshot: indexed=33 received=33 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=33 indexed_objects=33 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-46-b10feb8b-4a29-456d-989a-8518ef24b71b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.211 [W] Clone: Pack progress snapshot: indexed=34 received=34 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=34 indexed_objects=34 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-47-219e6c59-dd4d-4ac4-a647-d89f7ed0d7dd.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.213 [W] Clone: Pack progress snapshot: indexed=35 received=35 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=35 indexed_objects=35 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-49-a06e7168-4cd6-46b6-b25d-268d0ee1d520.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.220 [W] Clone: Pack progress snapshot: indexed=36 received=36 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=36 indexed_objects=36 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-50-5797e5c1-68fa-4654-9fa5-1d34a4c96349.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.221 [W] Clone: Pack progress snapshot: indexed=37 received=37 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=37 indexed_objects=37 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-52-3cea5522-c0ac-4544-9bd4-33380343db9c.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.223 [W] Clone: Pack progress snapshot: indexed=38 received=38 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=38 indexed_objects=38 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-53-9f080937-78d9-455d-b8cd-d333a3290cf2.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.226 [W] Clone: Pack progress snapshot: indexed=39 received=39 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=39 indexed_objects=39 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-54-1329ec18-2246-4982-9362-49c8e1006035.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.228 [W] Clone: Pack progress snapshot: indexed=40 received=40 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=40 indexed_objects=40 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-56-d473805b-79d4-4512-b0ea-6911434bd8d9.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.239 [W] Clone: Pack progress snapshot: indexed=41 received=41 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=41 indexed_objects=41 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-57-a36058ae-447f-4460-b6bb-ee886d4c58c6.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.253 [W] Clone: Pack progress snapshot: indexed=42 received=42 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=42 indexed_objects=42 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-59-205cb786-a007-42ec-a720-f65a337e8020.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.259 [W] Clone: Pack progress snapshot: indexed=43 received=43 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=43 indexed_objects=43 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-60-3f7bc74b-fcad-42fd-b261-895b3befe1f5.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.270 [W] Clone: Pack progress snapshot: indexed=44 received=44 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=44 indexed_objects=44 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-61-cb374f9e-455a-4fa4-9e76-ba1ff29c37ac.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.282 [W] Clone: Pack progress snapshot: indexed=45 received=45 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=45 indexed_objects=45 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-63-cfdccdb4-2768-4e5f-8a7e-44d74a03be80.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.293 [W] Clone: Pack progress snapshot: indexed=46 received=46 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=46 indexed_objects=46 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-64-58c6a31e-c9a9-4f0d-acf3-a57b94600b65.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.296 [W] Clone: Pack progress snapshot: indexed=47 received=47 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=47 indexed_objects=47 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-66-5f0e2f0b-b9a2-43e7-8028-d52d6b00c009.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.300 [W] Clone: Pack progress snapshot: indexed=48 received=48 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=48 indexed_objects=48 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-67-5510c61e-2456-4f45-8aee-4ed14a2352c5.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.309 [W] Clone: Pack progress snapshot: indexed=49 received=49 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=49 indexed_objects=49 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-69-cc2cd13f-f78c-496a-8f0b-ef9abdcb9986.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.311 [W] Clone: Pack progress snapshot: indexed=50 received=50 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=50 indexed_objects=50 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-70-136f1cc6-920f-4f54-b5c7-9989a1acfaba.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.312 [W] Clone: Pack progress snapshot: indexed=51 received=51 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=51 indexed_objects=51 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-71-e07ab200-44cd-4219-851c-22c2d61ef532.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.314 [W] Clone: Pack progress snapshot: indexed=52 received=52 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=52 indexed_objects=52 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-73-736c1d34-9ab2-41ec-9d61-315e35c3b929.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.316 [W] Clone: Pack progress snapshot: indexed=53 received=53 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=53 indexed_objects=53 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-74-73eff308-9fd5-4439-9df7-60c4ce92ce9b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.325 [W] Clone: Pack progress snapshot: indexed=54 received=54 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=54 indexed_objects=54 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-76-d89e7fb0-ee19-4c06-8996-ec97312d5e0b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.326 [W] Clone: Pack progress snapshot: indexed=55 received=55 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=55 indexed_objects=55 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-77-eec968ca-1ac9-4397-b77e-976d38c86516.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.327 [W] Clone: Pack progress snapshot: indexed=56 received=56 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=56 indexed_objects=56 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-78-a011f4c2-a098-41e6-a5e3-c845abbacff1.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.329 [W] Clone: Pack progress snapshot: indexed=57 received=57 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=57 indexed_objects=57 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-80-d9afa11c-9236-44f8-a14e-88a536af5c5b.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.332 [W] Clone: Pack progress snapshot: indexed=58 received=58 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=58 indexed_objects=58 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-81-5f61910c-19c2-4db7-9085-c4798e36f9bd.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.339 [W] Clone: Pack progress snapshot: indexed=59 received=59 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=59 indexed_objects=59 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-83-ef887c62-0e34-4a86-8d00-511b64090490.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:06.341 [W] Clone: Pack progress snapshot: indexed=60 received=60 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=60 indexed_objects=60 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-84-787e4c6d-d423-4b00-9eb5-16ec0bab8f9c.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:07.160 [W] Clone: Pack progress snapshot: indexed=61 received=61 local=0 total=71
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+file=pack_git2_9705006b74fc66c1 size=65514 bytes
+  pack_header=5041434b0000000200000047
+  pack_trailer=331b842a2a4a59fd5bc73be7bb5bb8e21c44e6ae
+transfer_progress_bytes=70680 received_objects=61 indexed_objects=61 total_objects=71
+live_pack_snapshot=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-85-6a6a9412-15a6-4402-8b87-5c8a1e31814d.pack source=/storage/emulated/0/Obsidian/Default/.git/objects/pack/pack_git2_9705006b74fc66c1 size=65514 idx=not_yet_available
+
+2026-12-21 15:18:07.235 [W] Clone: clone_end id=1797855484365601 result=error message=error reading from the zlib stream; class=Zlib (5)
+
+Stack backtrace:
+   0: std::backtrace::Backtrace::create
+   1: anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+   2: <core::result::Result<T,F> as core::ops::try_trait::FromResidual<core::result::Result<core::convert::Infallible,E>>>::from_residual
+   3: rust_lib_GitSync::frb_generated::wire__crate__api__git_manager__clone_repository_impl::{{closure}}::{{closure}}::{{closure}}::{{closure}}::{{closure}}
+   4: rust_lib_GitSync::frb_generated::wire__crate__api__git_manager__clone_repository_impl::{{closure}}::{{closure}}::{{closure}}
+   5: <flutter_rust_bridge::handler::implementation::executor::SimpleExecutor<EL,TP,AR> as flutter_rust_bridge::handler::executor::Executor>::execute_async::{{closure}}::{{closure}}
+   6: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::future::future::Future>::poll
+   7: <futures_util::future::future::catch_unwind::CatchUnwind<Fut> as core::future::future::Future>::poll::{{closure}}
+   8: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+   9: std::panicking::try::do_call
+  10: __rust_try
+  11: std::panic::catch_unwind
+  12: <futures_util::future::future::catch_unwind::CatchUnwind<Fut> as core::future::future::Future>::poll
+  13: <flutter_rust_bridge::handler::implementation::executor::SimpleExecutor<EL,TP,AR> as flutter_rust_bridge::handler::executor::Executor>::execute_async::{{closure}}
+  14: tokio::runtime::task::core::Core<T,S>::poll::{{closure}}
+  15: tokio::runtime::task::core::Core<T,S>::poll
+  16: tokio::runtime::task::harness::poll_future::{{closure}}
+  17: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+  18: std::panicking::try::do_call
+  19: __rust_try
+  20: std::panic::catch_unwind
+  21: tokio::runtime::task::harness::poll_future
+  22: tokio::runtime::task::harness::Harness<T,S>::poll_inner
+  23: tokio::runtime::task::harness::Harness<T,S>::poll
+  24: tokio::runtime::task::raw::poll
+  25: tokio::runtime::task::raw::RawTask::poll
+  26: tokio::runtime::task::LocalNotified<S>::run
+  27: tokio::runtime::scheduler::multi_thread::worker::Context::run_task::{{closure}}
+  28: tokio::runtime::scheduler::multi_thread::worker::Context::run_task
+  29: tokio::runtime::scheduler::multi_thread::worker::Context::run
+  30: tokio::runtime::scheduler::multi_thread::worker::run::{{closure}}::{{closure}}
+  31: tokio::runtime::context::scoped::Scoped<T>::set
+  32: tokio::runtime::context::set_scheduler::{{closure}}
+  33: std::thread::local::LocalKey<T>::try_with
+  34: std::thread::local::LocalKey<T>::with
+  35: tokio::runtime::context::set_scheduler
+  36: tokio::runtime::scheduler::multi_thread::worker::run::{{closure}}
+  37: tokio::runtime::context::runtime::enter_runtime
+  38: tokio::runtime::scheduler::multi_thread::worker::run
+  39: tokio::runtime::scheduler::multi_thread::worker::Launch::launch::{{closure}}
+  40: <tokio::runtime::blocking::task::BlockingTask<T> as core::future::future::Future>::poll
+  41: tokio::runtime::task::core::Core<T,S>::poll::{{closure}}
+  42: tokio::runtime::task::core::Core<T,S>::poll
+  43: tokio::runtime::task::harness::poll_future::{{closure}}
+  44: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+  45: std::panicking::try::do_call
+  46: __rust_try
+  47: std::panic::catch_unwind
+  48: tokio::runtime::task::harness::poll_future
+  49: tokio::runtime::task::harness::Harness<T,S>::poll_inner
+  50: tokio::runtime::task::harness::Harness<T,S>::poll
+  51: tokio::runtime::task::raw::poll
+  52: tokio::runtime::task::raw::RawTask::poll
+  53: tokio::runtime::task::UnownedTask<S>::run
+  54: tokio::runtime::blocking::pool::Task::run
+  55: tokio::runtime::blocking::pool::Inner::run
+  56: tokio::runtime::blocking::pool::Spawner::spawn_thread::{{closure}}
+  57: std::sys::backtrace::__rust_begin_short_backtrace
+  58: std::thread::Builder::spawn_unchecked_::{{closure}}::{{closure}}
+  59: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+  60: std::panicking::try::do_call
+  61: __rust_try
+  62: std::thread::Builder::spawn_unchecked_::{{closure}}
+  63: core::ops::function::FnOnce::call_once{{vtable.shim}}
+  64: std::sys::pal::unix::thread::Thread::new::thread_start
+  65: _ZL15__pthread_startPv
+  66: __start_thread
+2026-12-21 15:18:07.240 [E] Clone: #0      SimpleDecoder.decode (package:flutter_rust_bridge/src/codec/base.dart:32:9)
+#1      SseCodec._decode (package:flutter_rust_bridge/src/codec/sse.dart:45:55)
+#2      SseCodec.decodeObject (package:flutter_rust_bridge/src/codec/sse.dart:35:12)
+<asynchronous suspension>
+#3      GitManager.clone.<anonymous closure> (package:GitSync/api/manager/git_manager.dart:372:9)
+<asynchronous suspension>
+#4      GitManager._runWithLock.action.internalFn (package:GitSync/api/manager/git_manager.dart:170:18)
+<asynchronous suspension>
+#5      GitManager._runWithLock.action.<anonymous closure> (package:GitSync/api/manager/git_manager.dart:237:18)
+<asynchronous suspension>
+#6      useDirectory.preUseAccess (package:GitSync/api/helper.dart:575:12)
+<asynchronous suspension>
+#7      useDirectory (package:GitSync/api/helper.dart:578:34)
+<asynchronous suspension>
+#8      GitManager._runWithLock.action (package:GitSync/api/manager/git_manager.dart:231:18)
+<asynchronous suspension>
+#9      RustLibApiImpl.encode_DartFn_Inputs__Output_opt_String_AnyhowException.<anonymous closure> (package:GitSync/src/rust/frb_generated.dart:3611:25)
+<asynchronous suspension>
+
+Error: error reading from the zlib stream; class=Zlib (5)
+
+Stack backtrace:
+   0: std::backtrace::Backtrace::create
+   1: anyhow::error::<impl core::convert::From<E> for anyhow::Error>::from
+   2: <core::result::Result<T,F> as core::ops::try_trait::FromResidual<core::result::Result<core::convert::Infallible,E>>>::from_residual
+   3: rust_lib_GitSync::frb_generated::wire__crate__api__git_manager__clone_repository_impl::{{closure}}::{{closure}}::{{closure}}::{{closure}}::{{closure}}
+   4: rust_lib_GitSync::frb_generated::wire__crate__api__git_manager__clone_repository_impl::{{closure}}::{{closure}}::{{closure}}
+   5: <flutter_rust_bridge::handler::implementation::executor::SimpleExecutor<EL,TP,AR> as flutter_rust_bridge::handler::executor::Executor>::execute_async::{{closure}}::{{closure}}
+   6: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::future::future::Future>::poll
+   7: <futures_util::future::future::catch_unwind::CatchUnwind<Fut> as core::future::future::Future>::poll::{{closure}}
+   8: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+   9: std::panicking::try::do_call
+  10: __rust_try
+  11: std::panic::catch_unwind
+  12: <futures_util::future::future::catch_unwind::CatchUnwind<Fut> as core::future::future::Future>::poll
+  13: <flutter_rust_bridge::handler::implementation::executor::SimpleExecutor<EL,TP,AR> as flutter_rust_bridge::handler::executor::Executor>::execute_async::{{closure}}
+  14: tokio::runtime::task::core::Core<T,S>::poll::{{closure}}
+  15: tokio::runtime::task::core::Core<T,S>::poll
+  16: tokio::runtime::task::harness::poll_future::{{closure}}
+  17: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+  18: std::panicking::try::do_call
+  19: __rust_try
+  20: std::panic::catch_unwind
+  21: tokio::runtime::task::harness::poll_future
+  22: tokio::runtime::task::harness::Harness<T,S>::poll_inner
+  23: tokio::runtime::task::harness::Harness<T,S>::poll
+  24: tokio::runtime::task::raw::poll
+  25: tokio::runtime::task::raw::RawTask::poll
+  26: tokio::runtime::task::LocalNotified<S>::run
+  27: tokio::runtime::scheduler::multi_thread::worker::Context::run_task::{{closure}}
+  28: tokio::runtime::scheduler::multi_thread::worker::Context::run_task
+  29: tokio::runtime::scheduler::multi_thread::worker::Context::run
+  30: tokio::runtime::scheduler::multi_thread::worker::run::{{closure}}::{{closure}}
+  31: tokio::runtime::context::scoped::Scoped<T>::set
+  32: tokio::runtime::context::set_scheduler::{{closure}}
+  33: std::thread::local::LocalKey<T>::try_with
+  34: std::thread::local::LocalKey<T>::with
+  35: tokio::runtime::context::set_scheduler
+  36: tokio::runtime::scheduler::multi_thread::worker::run::{{closure}}
+  37: tokio::runtime::context::runtime::enter_runtime
+  38: tokio::runtime::scheduler::multi_thread::worker::run
+  39: tokio::runtime::scheduler::multi_thread::worker::Launch::launch::{{closure}}
+  40: <tokio::runtime::blocking::task::BlockingTask<T> as core::future::future::Future>::poll
+  41: tokio::runtime::task::core::Core<T,S>::poll::{{closure}}
+  42: tokio::runtime::task::core::Core<T,S>::poll
+  43: tokio::runtime::task::harness::poll_future::{{closure}}
+  44: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+  45: std::panicking::try::do_call
+  46: __rust_try
+  47: std::panic::catch_unwind
+  48: tokio::runtime::task::harness::poll_future
+  49: tokio::runtime::task::harness::Harness<T,S>::poll_inner
+  50: tokio::runtime::task::harness::Harness<T,S>::poll
+  51: tokio::runtime::task::raw::poll
+  52: tokio::runtime::task::raw::RawTask::poll
+  53: tokio::runtime::task::UnownedTask<S>::run
+  54: tokio::runtime::blocking::pool::Task::run
+  55: tokio::runtime::blocking::pool::Inner::run
+  56: tokio::runtime::blocking::pool::Spawner::spawn_thread::{{closure}}
+  57: std::sys::backtrace::__rust_begin_short_backtrace
+  58: std::thread::Builder::spawn_unchecked_::{{closure}}::{{closure}}
+  59: <core::panic::unwind_safe::AssertUnwindSafe<F> as core::ops::function::FnOnce<()>>::call_once
+  60: std::panicking::try::do_call
+  61: __rust_try
+  62: std::thread::Builder::spawn_unchecked_::{{closure}}
+  63: core::ops::function::FnOnce::call_once{{vtable.shim}}
+  64: std::sys::pal::unix::thread::Thread::new::thread_start
+  65: _ZL15__pthread_startPv
+  66: __start_thread
+2026-12-21 15:18:07.246 [W] Clone: Clone failed: error reading from the zlib stream; class=Zlib (5)
+Clone diagnostics: destination=/storage/emulated/0/Obsidian/Default git_dir=/storage/emulated/0/Obsidian/Default/.git pack_dir=/storage/emulated/0/Obsidian/Default/.git/objects/pack
+pack_directory_error=No such file or directory (os error 2)
+failure_snapshot_report=live_pack_snapshot=not_found path=/storage/emulated/0/Obsidian/Default detail=no pack_git2_* or *.pack candidate
+failure_snapshot_reused=/data/user/0/com.viscouspot.gitsync.dev/app_flutter/.cache/gitsync-live-pack-snapshots/1505fc36-40fe-4f52-8607-7ca94df47449/progress-85-6a6a9412-15a6-4402-8b87-5c8a1e31814d.pack
+pack_io=OK size=65514 fnv1a64=4deb950e6191d9a3 seek_checks=0+64,32757+64,65450+64
+saved_pack_indexer_private=FAIL commit size=65514 error=missing trailer at the end of the pack; class=Indexer (15)
+saved_pack_indexer_shared=FAIL commit size=65514 error=missing trailer at the end of the pack; class=Indexer (15)
+
+2026-12-21 15:18:52.230 [E] Global: null
+Error: A RenderFlex overflowed by 30 pixels on the right.

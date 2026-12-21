@@ -97,11 +97,17 @@ jobs:
           export CMAKE_ANDROID_ARCH_ABI=arm64-v8a
           export ANDROID_ABI=arm64-v8a
           export ANDROID_PLATFORM=android-29
+          # FUSE-backed Android shared storage can expose stale MAP_SHARED views.
+          # libgit2 already provides a pread-backed NO_MMAP implementation; on Android
+          # its indexer write_at path also selects p_pwrite (see indexer.c).
+          export CFLAGS="${CFLAGS:+$CFLAGS }-DNO_MMAP"
+          export CFLAGS_aarch64_linux_android="${CFLAGS_aarch64_linux_android:+$CFLAGS_aarch64_linux_android }-DNO_MMAP"
+          export CMAKE_C_FLAGS="${CMAKE_C_FLAGS:+$CMAKE_C_FLAGS }-DNO_MMAP"
           cargo build --manifest-path diagnostic-rust/Cargo.toml --release --target aarch64-linux-android
           mkdir -p diagnostic-android/app/src/main/jniLibs/arm64-v8a
           NATIVE_LIB="$CARGO_TARGET_DIR/aarch64-linux-android/release/libgitsync_diagnostic.so"
           test -s "$NATIVE_LIB"
-          for probe in pread_verify pack_mmap_read zlib_inflate sideband_data; do
+          for probe in pread_verify pack_mmap_read zlib_inflate sideband_data "mmap emulation failed"; do
             if ! strings "$NATIVE_LIB" | grep -Fq "$probe"; then
               echo "::error::Compiled native library is missing required libgit2 probe: $probe"
               exit 1

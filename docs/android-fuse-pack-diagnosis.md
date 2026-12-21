@@ -235,3 +235,31 @@ The build workflow should produce the diagnostic APK only when the commit messag
 - The current workflow builds `flutter build apk --debug --target-platform=android-arm64`. It does not show a stable debug signing key being configured in the repository. CI-generated debug signing therefore must not be assumed compatible across builds.
 - Consequently, the current Test APK cannot be assumed to install over a release/Play install, and even repeated CI debug APKs may not be update-compatible if their debug signing certificate changes. This is a concrete likely contributor to the reinstall/settings-reset friction, but the installed package name and signing certificate on the test device still need to be checked.
 - The diagnostic harness should use an explicitly configured, stable signing identity for its intended install target. Do not commit a keystore or passwords; use protected CI secrets. If no compatible signing identity is available, a side-by-side package is safer than pretending update-in-place will work.
+
+
+## Lightweight diagnostic APK — first implementation
+
+A separate Flutter entrypoint now exists at `lib/diagnostic_main.dart`. The CI APK build targets this entrypoint rather than the full production UI. It reuses the repository's existing Rust/libgit2 bridge and therefore exercises the same pinned native Git implementation; it is not a mock Git implementation.
+
+The minimal screen provides:
+- HTTPS repository URL;
+- clone destination path, with Android directory picker;
+- optional log output path;
+- one action to clone and then export a combined diagnostic log.
+
+The capture includes app-side clone lifecycle/progress/sideband messages and attempts to append Android logcat records for the `GitSyncLibgit2` tag. If direct writing to the entered log path is unavailable, the app opens Android's save-file picker and writes the log through the picker.
+
+### Important limitations before device use
+
+- This is a reduced Dart entrypoint, not yet a separately minimized Android/Flutter project. The existing `pubspec.yaml` plugin graph and Rust crate still participate in the build, so build-time savings must be measured rather than assumed.
+- The diagnostic APK currently uses the existing debug build type and its `.dev` application ID (`com.viscouspot.gitsync.dev`). It has **not** been proven installable over an already installed diagnostic APK while retaining app data: GitHub-hosted runners may generate different debug signing keys. Same application ID alone is insufficient; Android also requires a matching signing certificate. Do not uninstall the current app to test this APK until its signer fingerprint has been compared.
+- The harness currently makes unauthenticated HTTPS clones. SSH and authenticated-provider setup are not included yet.
+- No successful Android device test has been performed for this new entrypoint, SAF export behavior, or logcat capture. CI compilation is the next gate, followed by installation/update verification and an on-device run.
+
+### Acceptance sequence
+
+1. Confirm the new target compiles and the artifact is produced.
+2. Compare package name and signing-certificate SHA-256 with the installed diagnostic app before attempting an update.
+3. Verify that updating in place preserves app data; if signing differs, stop and plan a safe migration rather than uninstalling.
+4. On device, clone the same mock repository to shared and private destinations; confirm the exported file contains matching app run ID, native clone/sideband markers, indexer writes, mmap/zlib records, and final status.
+5. Measure build stages against the full-app build. Only split into a standalone Flutter project or native Android shell if this entrypoint does not materially reduce build time.

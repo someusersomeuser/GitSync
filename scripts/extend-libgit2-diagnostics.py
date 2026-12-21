@@ -245,7 +245,36 @@ def main() -> None:
         raise RuntimeError(f"{CRATE} not found; run cargo fetch first")
     for crate in matches:
         instrument(crate)
-        print(f"extended libgit2 diagnostics in {crate}")
+
+        # Fail closed: the APK must never be built unless every diagnostic
+        # probe is present in the exact source tree Cargo will compile.
+        checks = {
+            crate / "libgit2" / "src" / "libgit2" / "indexer.c": [
+                "GITSYNC_PATCH:pwrite_sha256",
+                "pread_verify fd=%d",
+                "GITSYNC_PATCH:indexer_append_sha256",
+            ],
+            crate / "libgit2" / "src" / "libgit2" / "pack.c": [
+                "GITSYNC_PATCH:pack_mmap_sha256",
+                "pack_mmap_read offset=%llu",
+            ],
+            crate / "libgit2" / "src" / "util" / "zstream.c": [
+                "GITSYNC_PATCH:zlib_inflate_sha256",
+                "zlib_inflate input_len=%u",
+            ],
+            crate / "libgit2" / "src" / "libgit2" / "transports" / "smart_protocol.c": [
+                "GITSYNC_PATCH:sideband_data_sha256",
+                "sideband_data clone_id=%llu",
+            ],
+        }
+        for path, required in checks.items():
+            text = path.read_text(encoding="utf-8")
+            missing = [needle for needle in required if needle not in text]
+            if missing:
+                raise RuntimeError(f"{path}: instrumentation verification failed; missing {missing}")
+        print(f"VERIFIED libgit2 diagnostic source: {crate}")
+        for path in checks:
+            print(f"  {path.name}: " + ", ".join(checks[path]))
 
 
 if __name__ == "__main__":
